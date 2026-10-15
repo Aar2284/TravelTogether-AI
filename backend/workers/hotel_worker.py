@@ -1,8 +1,13 @@
-"""Hotel Worker (step 1.8).
+"""Hotel Worker (steps 1.8 / 3C.1).
 
-Finds stay options via Tavily web search and structures them for the
-shared trip-state.
+Finds stay options and structures them for the shared trip-state.
 
+- **Primary source: SerpAPI Google Hotels** (real extracted prices) behind
+  a monthly budget cap (240 of 250 free) + 7-day destination cache —
+  see ``tools/serp_hotel_tool.py``.
+- **Fallback: Tavily context only** (budget exhausted / API error / no
+  key): stay names and location context, ``cost`` forced to ``None`` —
+  Tavily snippet prices are unreliable and are never trusted.
 - Same ``emit(event_type, detail)`` callback contract as the Flight
   Worker so the UI can show live agent activity.
 - Never invents a price: ``cost`` stays ``None`` unless a real figure
@@ -17,6 +22,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from tools.serp_hotel_tool import search_hotels_serp, search_results_text
 from tools.tavily_tool import tavily_search
 
 from backend.prompts import sanitize
@@ -82,13 +88,44 @@ def hotel_worker(
     )
 
     search_query = f"best hotels {query}".strip()
-    try:
-        raw = tavily_search(search_query)
-    except Exception as exc:
-        emit("agent_error", f"Hotel search failed: {exc}")
-        raise WorkerError(f"hotel tool failed: {exc}") from exc
 
-    items = parse_hotel_snippets(raw)
+    # N-day trip → N-1 nights (min 1) — used for stay-date params and
+    # converting SerpAPI per-night rates into total stay cost.
+    try:
+        nights = max(int(state.get("days") or 2) - 1, 1)
+    except (TypeError, ValueError):
+        nights = 2
+
+    # --- primary: SerpAPI Google Hotels (budgeted + cached) -----------
+    items: list[dict[str, Any]] | None = None
+    try:
+        items = search_hotels_serp(destination, nights=nights, emit=emit)
+    except Exception as exc:                     # never break the trip
+        emit("agent_retry", f"SerpAPI hotel search failed: {exc}")
+        items = None
+
+    raw = ""
+    if items is not None:
+        # SerpAPI path: real extracted prices (or None per property).
+        raw = search_results_text(destination, items)
+    else:
+        # Fallback: Tavily context only — names + location, no prices.
+        try:
+            raw = tavily_search(search_query)
+        except Exception as exc:
+            emit("agent_error", f"Hotel search failed: {exc}")
+            raise WorkerError(f"hotel tool failed: {exc}") from exc
+        items = parse_hotel_snippets(raw)
+        for item in items:
+            item["cost"] = None
+            item["currency"] = None
+            item["source"] = "tavily (context only — price not verified)"
+        if items:
+            emit(
+                "agent_thought",
+                "SerpAPI unavailable — using Tavily stay names only; "
+                "all prices flagged unverified.",
+            )
 
     priced = sum(1 for item in items if item["cost"] is not None)
     emit(
@@ -102,7 +139,7 @@ def hotel_worker(
     else:
         emit(
             "agent_thought",
-            "No usable snippets returned — Budget Worker will flag "
+            "No usable options returned — Budget Worker will flag "
             "for recheck.",
         )
 
@@ -110,6 +147,6 @@ def hotel_worker(
         "hotel_results": raw,
         "hotel_items": items,
         "current_agent": "hotel_worker",
-        "agent_log": log_event(state, "hotel_worker", "tavily_search", "done"),
+        "agent_log": log_event(state, "hotel_worker", "hotel_search", "done"),
         "llm_calls": state.get("llm_calls", 0),
     }
