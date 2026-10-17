@@ -4,7 +4,7 @@ Finds stay options and structures them for the shared trip-state.
 
 - **Primary source: SerpAPI Google Hotels** (real extracted prices) behind
   a monthly budget cap (240 of 250 free) + 7-day destination cache —
-  see ``tools/serp_hotel_tool.py``.
+  see ``tools/hotel_tool.py``.
 - **Fallback: Tavily context only** (budget exhausted / API error / no
   key): stay names and location context, ``cost`` forced to ``None`` —
   Tavily snippet prices are unreliable and are never trusted.
@@ -22,7 +22,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from tools.serp_hotel_tool import search_hotels_serp, search_results_text
+from tools.hotel_tool import search_hotels_serp, search_results_text
 from tools.tavily_tool import tavily_search
 
 from backend.prompts import sanitize
