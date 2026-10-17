@@ -1,0 +1,310 @@
+"""SerpAPI hotel search (step 3C.1) — Google Hotels on a strict budget.
+
+Free tier: 250 searches/month. We hard-cap at ``BUDGET_CAP`` (240) with a
+persistent counter file so a server restart can never overspend, and we
+increment *before* each HTTP request (conservative — a failed request may
+still bill). A 7-day destination cache sits in front of the budget:
+repeat destinations (and the hotel worker's up-to-3 recheck runs) cost
+zero searches.
+
+Returns:
+- ``list[dict]`` — hotel items (same shape as ``parse_hotel_snippets``);
+  ``cost`` is a real extracted Google Hotels figure or ``None``.
+- ``[]`` — the API answered, nothing found (also cached).
+- ``None`` — budget exhausted / missing key / API error. The caller
+  falls back to Tavily context-only (names, no prices) so a trip never
+  breaks and a price is never invented.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+import requests
+from dotenv import load_dotenv
+
+load_dotenv()
+
+EventEmit = Callable[[str, str], None]
+
+SERP_ENDPOINT = "https://serpapi.com/search.json"
+BUDGET_CAP = 240                      # of 250 free — 10/month headroom
+CACHE_TTL_DAYS = 7
+BUDGET_FILE = Path("data/cache/serp_budget.json")
+CACHE_DIR = Path("data/cache")
+
+
+class SerpBudgetExceeded(Exception):
+    """Monthly SerpAPI search budget is used up."""
+
+
+def _redact(text: str, key: str) -> str:
+    """Strip the API key from any message (URLs contain it)."""
+    if key:
+        text = text.replace(key, "***")
+    return text
+
+
+def _noop(event_type: str, detail: str) -> None:
+    return None
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _month_key() -> str:
+    return _now().strftime("%Y-%m")
+
+
+# ---------------------------------------------------------------------
+# Persistent budget counter (best-effort file IO — never raises)
+# ---------------------------------------------------------------------
+
+def _load_json(path: Path, default: Any) -> Any:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return default
+
+
+def _save_json(path: Path, data: Any) -> None:
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+    except Exception:
+        pass  # best-effort
+
+
+def budget_status() -> dict[str, Any]:
+    """``{month, used, cap, remaining}`` with automatic month rollover."""
+    month = _month_key()
+    data = _load_json(BUDGET_FILE, {})
+    if not isinstance(data, dict) or data.get("month") != month:
+        data = {"month": month, "used": 0}
+        _save_json(BUDGET_FILE, data)
+    try:
+        used = int(data.get("used") or 0)
+    except (TypeError, ValueError):
+        used = 0
+    return {
+        "month": month,
+        "used": used,
+        "cap": BUDGET_CAP,
+        "remaining": max(BUDGET_CAP - used, 0),
+    }
+
+
+def _reserve_slot() -> int:
+    """Claim one search *before* the HTTP call. Raises when at cap."""
+    status = budget_status()
+    if status["used"] >= BUDGET_CAP:
+        raise SerpBudgetExceeded(
+            f"SerpAPI budget exhausted: {status['used']}/{status['cap']} "
+            f"used in {status['month']}"
+        )
+    used = status["used"] + 1
+    _save_json(BUDGET_FILE, {"month": status["month"], "used": used})
+    return used
+
+
+# ---------------------------------------------------------------------
+# Destination cache (7-day TTL — repeat trips cost 0 searches)
+# ---------------------------------------------------------------------
+
+def _slug(destination: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", destination.lower()).strip("-") or "unknown"
+
+
+def _cache_path(destination: str) -> Path:
+    return CACHE_DIR / f"hotels_{_slug(destination)}.json"
+
+
+def _cache_get(destination: str) -> list[dict] | None:
+    data = _load_json(_cache_path(destination), None)
+    if not isinstance(data, dict) or not isinstance(data.get("items"), list):
+        return None
+    try:
+        saved = datetime.fromisoformat(str(data.get("saved_at")))
+    except Exception:
+        return None
+    if saved.tzinfo is None:
+        saved = saved.replace(tzinfo=timezone.utc)
+    if _now() - saved > timedelta(days=CACHE_TTL_DAYS):
+        return None
+    return data["items"]
+
+
+def _cache_put(destination: str, items: list[dict]) -> None:
+    _save_json(
+        _cache_path(destination),
+        {"saved_at": _now().isoformat(), "items": items},
+    )
+
+
+# ---------------------------------------------------------------------
+# SerpAPI Google Hotels → shared hotel-item shape
+# ---------------------------------------------------------------------
+
+def _parse_properties(payload: dict) -> list[dict[str, Any]]:
+    """Only numbers SerpAPI itself extracted become ``cost``; else None."""
+    items: list[dict[str, Any]] = []
+    for prop in (payload.get("properties") or [])[:6]:
+        if not isinstance(prop, dict):
+            continue
+        rate = prop.get("rate_per_night") or {}
+        cost = rate.get("extracted_lowest")
+        if cost is None:
+            cost = rate.get("extracted_average")
+        if isinstance(cost, bool) or not isinstance(cost, (int, float)) or cost < 0:
+            cost = None
+        else:
+            cost = float(cost)
+
+        currency = payload.get("currency") or "USD"
+        rating = prop.get("overall_rating")
+        why_bits = []
+        if isinstance(rating, (int, float)):
+            why_bits.append(f"{rating}★ guest rating")
+        hotel_class = prop.get("hotel_class")
+        if hotel_class:
+            why_bits.append(str(hotel_class))
+        prop_type = prop.get("property_type")
+        if prop_type:
+            why_bits.append(str(prop_type))
+
+        items.append(
+            {
+                "type": "hotel",
+                "name": prop.get("name") or "",
+                "location": prop.get("address") or None,
+                "nights": None,        # filled by manager from trip days
+                "cost": cost,          # extracted figure or None — never invented
+                "currency": currency if cost is not None else None,
+                "why": " · ".join(why_bits) or "Listed on Google Hotels.",
+                "source": "serpapi",
+            }
+        )
+    return items
+
+
+def _format_results(items: list[dict[str, Any]]) -> str:
+    """Readable ``hotel_results`` string for the API response."""
+    lines = []
+    for i, item in enumerate(items, 1):
+        price = (
+            f"{item['cost']:,.0f} {item['currency']}"
+            if item.get("cost") is not None
+            else "price unverified"
+        )
+        loc = f" — {item['location']}" if item.get("location") else ""
+        lines.append(f"{i}. **{item['name']}**{loc}\n   {price} · {item['why']}")
+    return "\n\n".join(lines)
+
+
+# ---------------------------------------------------------------------
+# Public API
+# ---------------------------------------------------------------------
+
+def search_hotels_serp(
+    destination: str,
+    nights: int | None = None,
+    emit: EventEmit | None = None,
+) -> list[dict[str, Any]] | None:
+    """Search stays for *destination* under the monthly budget.
+
+    Google Hotels requires stay dates: check-in is fixed at **today+14**
+    (no trip dates are collected), check-out = check-in + ``nights``
+    (default 2). Returned ``cost`` is converted to the **total stay
+    cost** (per-night rate × nights) to match the pipeline contract.
+
+    Cache hit → 0 credits. Budget exhausted / error / no key → ``None``
+    (caller falls back to Tavily context-only).
+    """
+    emit = emit or _noop
+    destination = (destination or "").strip()
+    if not destination:
+        return None
+    try:
+        nights = max(int(nights or 2), 1)
+    except (TypeError, ValueError):
+        nights = 2
+
+    key = os.getenv("SERP_API_KEY") or ""
+    if not key:
+        emit("agent_retry", "SERP_API_KEY not set — skipping SerpAPI hotels.")
+        return None
+
+    # 1) cache first — zero spend
+    cached = _cache_get(destination)
+    if cached is not None:
+        emit(
+            "agent_thought",
+            f"Hotel cache hit for {destination} "
+            f"({len(cached)} stays) — 0 API credits used.",
+        )
+        return cached
+
+    # 2) budget gate — reserve before the request
+    try:
+        used = _reserve_slot()
+    except SerpBudgetExceeded as exc:
+        emit("agent_retry", f"{exc} — using Tavily context only (no prices).")
+        return None
+
+    # 3) the single well-formed query (Google Hotels needs stay dates)
+    check_in = (_now() + timedelta(days=14)).date()
+    check_out = check_in + timedelta(days=nights)
+    try:
+        resp = requests.get(
+            SERP_ENDPOINT,
+            params={
+                "engine": "google_hotels",
+                "q": f"hotels in {destination}",
+                "api_key": key,
+                "hl": "en",
+                "gl": "us",
+                "check_in_date": check_in.isoformat(),
+                "check_out_date": check_out.isoformat(),
+            },
+            timeout=15,
+        )
+        resp.raise_for_status()
+        payload = resp.json()
+    except Exception as exc:
+        # never leak the key into events/logs (URLs contain it)
+        msg = _redact(str(exc), key)
+        emit("agent_retry", f"SerpAPI hotel search failed: {msg}")
+        return None
+
+    items = _parse_properties(payload if isinstance(payload, dict) else {})
+    # per-night rate → total stay cost (pipeline contract), stamp nights
+    for item in items:
+        item["nights"] = nights
+        if item["cost"] is not None:
+            item["cost"] = round(item["cost"] * nights, 2)
+    _cache_put(destination, items)   # cache empty results too (no re-burn)
+    emit(
+        "agent_thought",
+        f"SerpAPI: {len(items)} stay(s) for {destination} "
+        f"({nights} night(s) total) — "
+        f"{used}/{BUDGET_CAP} searches used this month.",
+    )
+    return items
+
+
+def search_results_text(
+    destination: str,
+    items: list[dict[str, Any]] | None,
+) -> str:
+    """Formatted ``hotel_results`` text for state/API responses."""
+    if items is None:
+        return ""
+    return _format_results(items)
