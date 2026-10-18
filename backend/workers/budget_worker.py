@@ -39,7 +39,14 @@ _RECHECK_REASON = (
 
 
 def real_cost(item: dict[str, Any]) -> float | None:
-    """Return the item's verified cost, or None when it is not a real number."""
+    """Return the item's verified cost, or None when it is not a real number.
+
+    ``estimated: True`` items (haversine taxi/fuel estimates from
+    ``tools/transport_tool.py``) are NEVER verified prices — they are
+    surfaced as unverified so the gate never sums an assumption.
+    """
+    if item.get("estimated"):
+        return None
     cost = item.get("cost")
     if isinstance(cost, (int, float)) and not isinstance(cost, bool) and cost >= 0:
         return float(cost)
