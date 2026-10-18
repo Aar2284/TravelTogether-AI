@@ -28,6 +28,8 @@ from typing import Any, Callable
 import requests
 from dotenv import load_dotenv
 
+from tools import currency_tool
+
 load_dotenv()
 
 EventEmit = Callable[[str, str], None]
@@ -123,12 +125,14 @@ def _slug(destination: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", destination.lower()).strip("-") or "unknown"
 
 
-def _cache_path(destination: str) -> Path:
-    return CACHE_DIR / f"hotels_{_slug(destination)}.json"
+def _cache_path(destination: str, currency: str = "USD") -> Path:
+    # Per-currency: a cached USD price must never leak into a BDT trip.
+    ccy = re.sub(r"[^a-z0-9]+", "", (currency or "USD").lower()) or "usd"
+    return CACHE_DIR / f"hotels_{_slug(destination)}_{ccy}.json"
 
 
-def _cache_get(destination: str) -> list[dict] | None:
-    data = _load_json(_cache_path(destination), None)
+def _cache_get(destination: str, currency: str = "USD") -> list[dict] | None:
+    data = _load_json(_cache_path(destination, currency), None)
     if not isinstance(data, dict) or not isinstance(data.get("items"), list):
         return None
     try:
@@ -142,19 +146,53 @@ def _cache_get(destination: str) -> list[dict] | None:
     return data["items"]
 
 
-def _cache_put(destination: str, items: list[dict]) -> None:
+def _cache_put(destination: str, items: list[dict], currency: str = "USD") -> None:
     _save_json(
-        _cache_path(destination),
+        _cache_path(destination, currency),
         {"saved_at": _now().isoformat(), "items": items},
     )
+
+
+# ---------------------------------------------------------------------
+# Currencies Google Hotels rejects (e.g. BDT) — learned once, then we
+# go straight to USD + FX conversion for that currency (0 wasted credits)
+# ---------------------------------------------------------------------
+
+_UNSUPPORTED_FILENAME = "serp_unsupported_ccy.json"
+
+
+def _unsupported_path() -> Path:
+    return CACHE_DIR / _UNSUPPORTED_FILENAME   # dynamic: honors patched CACHE_DIR
+
+
+def _unsupported_currencies() -> set[str]:
+    data = _load_json(_unsupported_path(), {})
+    vals = data.get("unsupported") if isinstance(data, dict) else None
+    if not isinstance(vals, list):
+        return set()
+    return {str(v).strip().upper() for v in vals if str(v).strip()}
+
+
+def _mark_unsupported(currency: str) -> None:
+    ccy = (currency or "").strip().upper()
+    if not ccy:
+        return
+    known = _unsupported_currencies()
+    if ccy in known:
+        return
+    known.add(ccy)
+    _save_json(_unsupported_path(), {"unsupported": sorted(known)})
 
 
 # ---------------------------------------------------------------------
 # SerpAPI Google Hotels → shared hotel-item shape
 # ---------------------------------------------------------------------
 
-def _parse_properties(payload: dict) -> list[dict[str, Any]]:
+def _parse_properties(payload: dict, currency: str = "USD") -> list[dict[str, Any]]:
     """Only numbers SerpAPI itself extracted become ``cost``; else None."""
+    # Prefer the currency the request echoed back; else the one we asked for.
+    echoed = ((payload.get("search_parameters") or {}).get("currency")) or ""
+    currency = (str(echoed).strip() or currency or "USD").upper()
     items: list[dict[str, Any]] = []
     for prop in (payload.get("properties") or [])[:6]:
         if not isinstance(prop, dict):
@@ -167,8 +205,6 @@ def _parse_properties(payload: dict) -> list[dict[str, Any]]:
             cost = None
         else:
             cost = float(cost)
-
-        currency = payload.get("currency") or "USD"
         rating = prop.get("overall_rating")
         why_bits = []
         if isinstance(rating, (int, float)):
@@ -216,6 +252,7 @@ def _format_results(items: list[dict[str, Any]]) -> str:
 def search_hotels_serp(
     destination: str,
     nights: int | None = None,
+    currency: str = "USD",
     emit: EventEmit | None = None,
 ) -> list[dict[str, Any]] | None:
     """Search stays for *destination* under the monthly budget.
@@ -225,6 +262,14 @@ def search_hotels_serp(
     (default 2). Returned ``cost`` is converted to the **total stay
     cost** (per-night rate × nights) to match the pipeline contract.
 
+    ``currency`` is passed straight to Google Hotels so prices come back
+    **native in the trip's currency** (no FX conversion); the cache is
+    keyed per currency so a USD entry never serves a BDT trip. Codes
+    Google rejects (e.g. BDT) are learned once, then fetched in USD and
+    converted at the daily reference rate (``tools/currency_tool.py``) —
+    conversion failure leaves the price unverified, never a wrong-
+    currency sum.
+
     Cache hit → 0 credits. Budget exhausted / error / no key → ``None``
     (caller falls back to Tavily context-only).
     """
@@ -232,6 +277,7 @@ def search_hotels_serp(
     destination = (destination or "").strip()
     if not destination:
         return None
+    currency = (currency or "USD").strip().upper() or "USD"
     try:
         nights = max(int(nights or 2), 1)
     except (TypeError, ValueError):
@@ -242,15 +288,23 @@ def search_hotels_serp(
         emit("agent_retry", "SERP_API_KEY not set — skipping SerpAPI hotels.")
         return None
 
-    # 1) cache first — zero spend
-    cached = _cache_get(destination)
+    # 1) cache first — zero spend (keyed by destination AND currency)
+    cached = _cache_get(destination, currency)
     if cached is not None:
         emit(
             "agent_thought",
-            f"Hotel cache hit for {destination} "
+            f"Hotel cache hit for {destination} ({currency}) "
             f"({len(cached)} stays) — 0 API credits used.",
         )
         return cached
+
+    # Google Hotels rejects some codes (e.g. BDT). Learn once per
+    # currency, then go straight to USD + FX conversion — no more
+    # wasted credits on a known-unsupported code.
+    effective = currency
+    needs_fx = False
+    if currency != "USD" and currency in _unsupported_currencies():
+        effective, needs_fx = "USD", True
 
     # 2) budget gate — reserve before the request
     try:
@@ -262,7 +316,9 @@ def search_hotels_serp(
     # 3) the single well-formed query (Google Hotels needs stay dates)
     check_in = (_now() + timedelta(days=14)).date()
     check_out = check_in + timedelta(days=nights)
-    try:
+
+    def _query(cur: str):
+        """One SerpAPI call. Returns (payload, unsupported_currency)."""
         resp = requests.get(
             SERP_ENDPOINT,
             params={
@@ -271,31 +327,77 @@ def search_hotels_serp(
                 "api_key": key,
                 "hl": "en",
                 "gl": "us",
+                "currency": cur,
                 "check_in_date": check_in.isoformat(),
                 "check_out_date": check_out.isoformat(),
             },
             timeout=15,
         )
-        resp.raise_for_status()
+        if resp.status_code >= 400:
+            body = str(getattr(resp, "text", "") or "")
+            if "Unsupported" in body and "currency" in body:
+                return None, True
+            resp.raise_for_status()
         payload = resp.json()
+        return (payload if isinstance(payload, dict) else {}), False
+
+    try:
+        payload, unsupported = _query(effective)
+        if unsupported:
+            _mark_unsupported(effective)      # remembered forever
+            needs_fx = True
+            effective = "USD"
+            used = _reserve_slot()            # second slot for the retry
+            payload, unsupported = _query("USD")
+            if unsupported:
+                raise RuntimeError("USD rejected by Google Hotels")
+    except SerpBudgetExceeded as exc:
+        emit("agent_retry", f"{exc} — using Tavily context only (no prices).")
+        return None
     except Exception as exc:
         # never leak the key into events/logs (URLs contain it)
         msg = _redact(str(exc), key)
         emit("agent_retry", f"SerpAPI hotel search failed: {msg}")
         return None
 
-    items = _parse_properties(payload if isinstance(payload, dict) else {})
+    items = _parse_properties(payload, effective)
     # per-night rate → total stay cost (pipeline contract), stamp nights
     for item in items:
         item["nights"] = nights
         if item["cost"] is not None:
             item["cost"] = round(item["cost"] * nights, 2)
-    _cache_put(destination, items)   # cache empty results too (no re-burn)
+
+    # 4) USD prices → trip currency at the daily reference rate.
+    #    Conversion failure → cost None (unverified), NEVER a USD
+    #    number summed against a BDT budget.
+    fx_failed = False
+    if needs_fx:
+        for item in items:
+            if item["cost"] is None:
+                item["currency"] = None
+                continue
+            converted = currency_tool.convert(
+                item["cost"], "USD", currency, emit=emit
+            )
+            if converted is None:
+                fx_failed = True
+                item["cost"] = None
+                item["currency"] = None
+                item["fx"] = f"USD price; {currency} conversion unavailable"
+            else:
+                item["cost"] = converted
+                item["currency"] = currency
+                item["fx"] = f"USD price × daily reference rate → {currency}"
+
+    # cache empty results too (no re-burn) — but not a failed conversion
+    if not fx_failed:
+        _cache_put(destination, items, currency)
     emit(
         "agent_thought",
-        f"SerpAPI: {len(items)} stay(s) for {destination} "
-        f"({nights} night(s) total) — "
-        f"{used}/{BUDGET_CAP} searches used this month.",
+        f"SerpAPI: {len(items)} stay(s) for {destination} in {currency} "
+        f"({nights} night(s) total"
+        + (", FX-converted" if needs_fx else "")
+        + f") — {used}/{BUDGET_CAP} searches used this month.",
     )
     return items
 
