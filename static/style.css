@@ -1686,6 +1686,27 @@ body.chat-page::before { display: none; }
     color: var(--ink-soft);
 }
 
+/* ExchangeRate-API attribution (required by their open-access terms) */
+.fx-note {
+    display: block;
+    margin-top: 10px;
+    font-family: var(--sans);
+    font-size: 11px;
+    color: var(--ink-soft);
+    opacity: 0.8;
+}
+
+.fx-note a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.fx-note a:hover {
+    opacity: 1;
+    color: var(--ink);
+}
+
 .trip-missing {
     width: min(560px, calc(100% - 32px));
     margin: 15vh auto 0;
