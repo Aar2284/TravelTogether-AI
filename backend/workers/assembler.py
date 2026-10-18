@@ -96,7 +96,8 @@ def assemble_itinerary(state: dict[str, Any]) -> dict[str, Any]:
             {
                 "time": "—",
                 "activity": f"🚕 {item.get('description', 'Local transport')}",
-                "cost": item.get("cost"),
+                # estimates never appear as a day-line "verified" spend
+                "cost": None if item.get("estimated") else item.get("cost"),
                 "currency": item.get("currency") or currency,
                 "kind": "transport",
             }
@@ -113,12 +114,19 @@ def assemble_itinerary(state: dict[str, Any]) -> dict[str, Any]:
             return float(value)
         return None
 
+    def _verified(item: dict[str, Any]) -> float | None:
+        # ``estimated`` items (flagged ground-transport estimates) are
+        # assumptions, not quotes — counted as unverified, never summed.
+        if item.get("estimated"):
+            return None
+        return _real(item.get("cost"))
+
     verified = 0.0
     unverified = 0
 
     for group in (flights, hotels, transport):
         for item in group:
-            cost = _real(item.get("cost"))
+            cost = _verified(item)
             if cost is None:
                 unverified += 1
             else:
