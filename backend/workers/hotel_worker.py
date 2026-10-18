@@ -97,9 +97,13 @@ def hotel_worker(
         nights = 2
 
     # --- primary: SerpAPI Google Hotels (budgeted + cached) -----------
+    # Prices requested natively in the trip's currency (no FX conversion).
+    trip_currency = (state.get("currency") or "USD").strip().upper() or "USD"
     items: list[dict[str, Any]] | None = None
     try:
-        items = search_hotels_serp(destination, nights=nights, emit=emit)
+        items = search_hotels_serp(
+            destination, nights=nights, currency=trip_currency, emit=emit
+        )
     except Exception as exc:                     # never break the trip
         emit("agent_retry", f"SerpAPI hotel search failed: {exc}")
         items = None
