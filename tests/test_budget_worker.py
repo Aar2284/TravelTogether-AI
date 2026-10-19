@@ -242,3 +242,36 @@ class TestGateCategoryFallback:
 
     def test_categories_tuple_is_stable(self):
         assert CATEGORIES == ("flights", "hotels", "activities", "transport")
+
+
+class TestEstimatedCosts:
+    """``estimated: True`` items (ground-transport estimates) are
+    assumptions — the gate must never count them as verified spend."""
+
+    def test_real_cost_rejects_estimated(self):
+        assert real_cost({"mode": "taxi", "cost": 45.0, "estimated": True}) is None
+        assert real_cost({"mode": "taxi", "cost": 45.0}) == 45.0
+
+    def test_running_total_skips_estimated(self):
+        total = running_total(
+            {
+                "transport": [
+                    {"cost": 45.0, "estimated": True},
+                    {"cost": 12.0},
+                ]
+            }
+        )
+        assert total == 12.0
+
+    def test_gate_approves_estimated_as_unverified(self):
+        item = {"mode": "taxi", "cost": 45.0, "estimated": True}
+        result = gate(1000, {}, {"category": "transport", "items": [item]})
+        assert result["approved"] is True
+        assert result["needs_recheck"] is False
+        assert result["running_total"] == 0.0       # estimate adds nothing
+        assert result["unverified_count"] == 1
+
+    def test_estimated_never_triggers_recheck(self):
+        item = {"cost": 999.0, "estimated": True}
+        result = gate(1000, {}, {"category": "transport", "items": [item]})
+        assert result["needs_recheck"] is False
