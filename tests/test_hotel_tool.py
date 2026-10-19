@@ -56,9 +56,14 @@ def _ok_payload() -> dict:
 
 
 class _Resp:
-    def __init__(self, payload, status=200):
+    def __init__(self, payload, status=200, text=None):
         self._payload = payload
         self._status = status
+        self.status_code = status
+        self.text = (
+            text if text is not None
+            else (json.dumps(payload) if payload else "")
+        )
 
     def raise_for_status(self):
         if self._status >= 400:
@@ -68,12 +73,27 @@ class _Resp:
         return self._payload
 
 
-def _patch_get(monkeypatch, payload=None, status=200, error=None):
-    calls = {"n": 0, "params": None}
+def _unsupported_resp(currency: str) -> _Resp:
+    """A Google-style 400 for a currency the engine rejects."""
+    return _Resp(
+        {},
+        status=400,
+        text=f'{{"error": "Unsupported `{currency}` for currency."}}',
+    )
+
+
+def _patch_get(monkeypatch, payload=None, status=200, error=None, sequence=None):
+    calls = {"n": 0, "params": []}
+    queue = list(sequence or [])
 
     def fake_get(url, params=None, timeout=None):
         calls["n"] += 1
-        calls["params"] = params
+        calls["params"].append(params)
+        if queue:
+            step = queue.pop(0)
+            if isinstance(step, Exception):
+                raise step
+            return step
         if error is not None:
             raise error
         return _Resp(payload if payload is not None else _ok_payload(), status)
@@ -103,7 +123,7 @@ def test_success_parses_costs_and_caches(isolated, monkeypatch):
     assert calls["n"] == 1
 
     # Google Hotels requires stay dates → params must carry them
-    p = calls["params"]
+    p = calls["params"][0]
     assert p["check_in_date"] and p["check_out_date"]
     ci = datetime.fromisoformat(p["check_in_date"]).date()
     co = datetime.fromisoformat(p["check_out_date"]).date()
@@ -119,7 +139,7 @@ def test_success_parses_costs_and_caches(isolated, monkeypatch):
 def test_cache_records_are_written(isolated, monkeypatch):
     _patch_get(monkeypatch)
     search_hotels_serp("Goa")
-    path = isolated / "hotels_goa.json"
+    path = isolated / "hotels_goa_usd.json"
     assert path.exists()
     data = json.loads(path.read_text(encoding="utf-8"))
     assert data["items"][0]["name"] == "Beach Hut"
@@ -129,7 +149,7 @@ def test_cache_records_are_written(isolated, monkeypatch):
 def test_expired_cache_costs_a_new_search(isolated, monkeypatch):
     calls = _patch_get(monkeypatch)
     old = (datetime.now(timezone.utc) - timedelta(days=8)).isoformat()
-    (isolated / "hotels_goa.json").write_text(
+    (isolated / "hotels_goa_usd.json").write_text(
         json.dumps({"saved_at": old, "items": [{"name": "Old"}]}),
         encoding="utf-8",
     )
@@ -137,6 +157,116 @@ def test_expired_cache_costs_a_new_search(isolated, monkeypatch):
     assert items[0]["name"] == "Beach Hut"   # fresh fetch, not Old
     assert calls["n"] == 1
     assert budget_status()["used"] == 1
+
+
+# ---------------------------------------------------------------------
+# Trip-currency pricing (3C.1b): native prices + per-currency cache
+# ---------------------------------------------------------------------
+
+def test_currency_param_sent_and_stamped(isolated, monkeypatch):
+    calls = _patch_get(monkeypatch)
+    items = search_hotels_serp("Goa", nights=2, currency="BDT")
+    assert calls["params"][0]["currency"] == "BDT"
+    assert items[0]["currency"] == "BDT"     # native trip-currency price
+    assert items[0]["cost"] == 90.0          # 45 × 2 nights, BDT figures
+    assert budget_status()["used"] == 1
+
+
+def test_cache_isolated_per_currency(isolated, monkeypatch):
+    calls = _patch_get(monkeypatch)
+    search_hotels_serp("Goa", nights=2, currency="BDT")
+    assert (isolated / "hotels_goa_bdt.json").exists()
+
+    # USD is a DIFFERENT cache entry → must cost one new search
+    usd_items = search_hotels_serp("Goa", nights=2, currency="USD")
+    assert calls["n"] == 2
+    assert (isolated / "hotels_goa_usd.json").exists()
+    assert usd_items[0]["currency"] == "USD"
+
+    # BDT entry still fresh → cache hit, no third search
+    bdt_again = search_hotels_serp("Goa", nights=2, currency="BDT")
+    assert calls["n"] == 2
+    assert bdt_again[0]["currency"] == "BDT"
+
+
+# ---------------------------------------------------------------------
+# Unsupported currency fallback (Google rejects e.g. BDT) → USD + FX
+# ---------------------------------------------------------------------
+
+def _patch_fx(monkeypatch, result=120.0):
+    """Mock currency_tool.convert (used by hotel_tool for USD → trip ccy)."""
+    seen = {"n": 0}
+
+    def fake_convert(amount, src, dst, emit=None):
+        seen["n"] += 1
+        if result is None:
+            return None
+        return round(amount * result, 2)
+
+    monkeypatch.setattr(hotel_tool.currency_tool, "convert", fake_convert)
+    return seen
+
+
+def test_unsupported_currency_falls_back_to_usd_then_fx(isolated, monkeypatch):
+    fx = _patch_fx(monkeypatch, result=120.0)
+    calls = _patch_get(
+        monkeypatch,
+        sequence=[_unsupported_resp("BDT"), _Resp(_ok_payload())],
+    )
+    items = search_hotels_serp("Goa", nights=2, currency="BDT")
+
+    # first attempt BDT rejected, retry succeeded in USD
+    assert calls["n"] == 2
+    assert calls["params"][0]["currency"] == "BDT"
+    assert calls["params"][1]["currency"] == "USD"
+    # 45 × 2 nights = 90 USD → ×120 = 10800 BDT
+    assert items[0]["cost"] == 10800.0
+    assert items[0]["currency"] == "BDT"
+    assert "daily reference rate" in items[0]["fx"]
+    assert fx["n"] == 1
+    # two slots consumed (attempt + retry), fact remembered, result cached
+    assert budget_status()["used"] == 2
+    assert (isolated / "serp_unsupported_ccy.json").exists()
+    assert (isolated / "hotels_goa_bdt.json").exists()
+
+
+def test_learned_currency_skips_the_failed_attempt(isolated, monkeypatch):
+    # seed the learned fact from the previous test's scenario
+    (isolated / "serp_unsupported_ccy.json").write_text(
+        json.dumps({"unsupported": ["BDT"]}), encoding="utf-8"
+    )
+    fx = _patch_fx(monkeypatch, result=120.0)
+    calls = _patch_get(monkeypatch)   # single ok response
+    items = search_hotels_serp("Goa", nights=2, currency="BDT")
+
+    # no wasted BDT attempt — straight to USD, one credit
+    assert calls["n"] == 1
+    assert calls["params"][0]["currency"] == "USD"
+    assert items[0]["currency"] == "BDT"
+    assert budget_status()["used"] == 1
+    assert fx["n"] == 1
+
+    # and the converted result is now cached (0 credits next time)
+    again = search_hotels_serp("Goa", nights=2, currency="BDT")
+    assert again == items
+    assert calls["n"] == 1
+    assert budget_status()["used"] == 1
+
+
+def test_fx_failure_leaves_price_unverified(isolated, monkeypatch):
+    _patch_fx(monkeypatch, result=None)          # rates unavailable
+    (isolated / "serp_unsupported_ccy.json").write_text(
+        json.dumps({"unsupported": ["BDT"]}), encoding="utf-8"
+    )
+    calls = _patch_get(monkeypatch)
+    items = search_hotels_serp("Goa", nights=2, currency="BDT")
+
+    # USD price could not be converted → unverified, not a USD sum
+    assert items[0]["cost"] is None
+    assert items[0]["currency"] is None
+    assert "conversion unavailable" in items[0]["fx"]
+    # failed conversion is NOT cached (next run may retry the FX)
+    assert not (isolated / "hotels_goa_bdt.json").exists()
 
 
 # ---------------------------------------------------------------------
@@ -218,7 +348,7 @@ def test_hotel_worker_fallback_strips_tavily_prices(monkeypatch):
 
     monkeypatch.setattr(
         hw, "search_hotels_serp",
-        lambda dest, nights=None, emit=None: None,
+        lambda dest, nights=None, currency=None, emit=None: None,
     )
     monkeypatch.setattr(
         hw,
@@ -249,14 +379,17 @@ def test_hotel_worker_uses_serp_items_when_available(monkeypatch):
     serp_items = [
         {
             "type": "hotel", "name": "Beach Hut", "location": "Goa",
-            "nights": None, "cost": 45.0, "currency": "USD",
+            "nights": None, "cost": 45.0, "currency": "BDT",
             "why": "4.6★", "source": "serpapi",
         }
     ]
-    monkeypatch.setattr(
-        hw, "search_hotels_serp",
-        lambda dest, nights=None, emit=None: serp_items,
-    )
+    seen: dict = {}
+
+    def fake_serp(dest, nights=None, currency=None, emit=None):
+        seen.update(dest=dest, nights=nights, currency=currency)
+        return serp_items
+
+    monkeypatch.setattr(hw, "search_hotels_serp", fake_serp)
     # Tavily must NOT be called on the SerpAPI path
     monkeypatch.setattr(
         hw,
@@ -264,10 +397,13 @@ def test_hotel_worker_uses_serp_items_when_available(monkeypatch):
         lambda q: (_ for _ in ()).throw(AssertionError("tavily called")),
     )
     state = {
-        "user_query": "Goa trip", "destination": "Goa",
-        "budget_total": 1500, "currency": "USD", "llm_calls": 0,
+        "user_query": "Goa trip", "destination": "Goa", "days": 3,
+        "budget_total": 1500, "currency": "BDT", "llm_calls": 0,
     }
     out = hw.hotel_worker(state, emit=lambda t, d: None)
     assert out["hotel_items"] == serp_items
+    # trip currency is what gets requested (native BDT prices, no FX)
+    assert seen["currency"] == "BDT"
+    assert seen["nights"] == 2                 # max(days - 1, 1)
     assert "Beach Hut" in out["hotel_results"]
     assert out["hotel_results"].count("**") >= 1
