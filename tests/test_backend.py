@@ -141,3 +141,57 @@ class TestInvokeLlm:
             assert mock_llm.invoke.call_count == 2
         finally:
             set_llm(None)
+
+
+class TestAssemblerEstimatedTotals:
+    """Assembler totals must agree with the gate: ``estimated`` items
+    are unverified — never summed into ``verified_cost``."""
+
+    def _state(self):
+        return {
+            "days": 2,
+            "currency": "USD",
+            "budget_total": 1000,
+            "chosen_items": {
+                "flights": [
+                    {"description": "DXB flight", "cost": 300.0, "currency": "USD"}
+                ],
+                "hotels": [
+                    {"name": "Seaside Stay", "cost": 200.0, "currency": "USD"}
+                ],
+                "activities": [],
+                "transport": [
+                    {
+                        "mode": "taxi",
+                        "description": "Road transfer",
+                        "cost": 45.0,
+                        "currency": "USD",
+                        "estimated": True,
+                        "assumptions": "haversine road estimate",
+                    }
+                ],
+            },
+        }
+
+    def test_estimated_transport_excluded_from_verified(self):
+        from backend.workers.assembler import assemble_itinerary
+
+        out = assemble_itinerary(self._state())
+        totals = out["itinerary_json"]["totals"]
+        # 300 + 200 verified; the 45 estimate must NOT be summed
+        assert totals["verified_cost"] == 500.0
+        assert totals["unverified_items"] == 1
+        assert totals["budget_check_complete"] is False
+
+    def test_estimate_kept_for_display_but_not_on_day_line(self):
+        from backend.workers.assembler import assemble_itinerary
+
+        out = assemble_itinerary(self._state())
+        itinerary = out["itinerary_json"]
+        # payload keeps the estimate for the UI's "(est.)" chip…
+        assert itinerary["transport"][0]["estimated"] is True
+        assert itinerary["transport"][0]["cost"] == 45.0
+        # …but the day-line shows it as unverified (cost None)
+        day1 = itinerary["days"][0]
+        transport_lines = [a for a in day1["activities"] if a["kind"] == "transport"]
+        assert transport_lines and transport_lines[0]["cost"] is None
