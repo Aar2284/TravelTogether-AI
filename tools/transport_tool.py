@@ -81,6 +81,24 @@ def airport_coords(token: str) -> dict[str, Any] | None:
     }
 
 
+def same_country(origin: str, destination: str) -> bool | None:
+    """True/False when both airports resolve, None when unknown.
+
+    Ground truth for skipping flights (step 3C.2): same-country trips
+    are ground-transport trips. Unresolvable tokens → None (callers
+    fall back to running the Flight Worker — never guess).
+    """
+    src = airport_coords(origin)
+    dst = airport_coords(destination)
+    if not src or not dst:
+        return None
+    a = str(src.get("country") or "").strip().lower()
+    b = str(dst.get("country") or "").strip().lower()
+    if not a or not b:
+        return None
+    return a == b
+
+
 # ---------------------------------------------------------------------
 # Distance
 # ---------------------------------------------------------------------
