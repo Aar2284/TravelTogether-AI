@@ -56,13 +56,15 @@ WORKER_PIPELINE: tuple[tuple[str, str, str], ...] = (
     ("flight_worker", "flights", "flight_items"),
     ("hotel_worker", "hotels", "hotel_items"),
     ("activity_worker", "activities", "activity_items"),
+    ("transport_worker", "transport", "transport_items"),
 )
 
 # Where to go after the current stage is settled (approved or skipped).
 NEXT_AFTER: dict[str, str] = {
     "flight_worker": "hotel_worker",
     "hotel_worker": "activity_worker",
-    "activity_worker": "assembler",
+    "activity_worker": "transport_worker",
+    "transport_worker": "assembler",
 }
 
 # Replan hints per worker → key in the REPLAN_SYSTEM JSON output.
@@ -70,6 +72,7 @@ _REPLAN_HINT_KEY: dict[str, str] = {
     "flight_worker": "cheaper_flight",
     "hotel_worker": "cheaper_hotel",
     "activity_worker": "cheaper_activities",
+    "transport_worker": "cheaper_transport",
 }
 
 
@@ -90,6 +93,7 @@ def _make_manager_node(emit: EventEmit):
             "currency": plan["currency"],
             "interests": plan["interests"],
             "transport_modes": plan["transport_modes"],
+            "same_country": bool(plan.get("same_country")),
             "destination_brief": plan.get("destination_brief") or "",
             "budget_remaining": plan["budget_total"],
             "chosen_items": {
@@ -371,6 +375,11 @@ def route_after_replan(state: dict[str, Any]) -> str:
     return worker if worker in NEXT_AFTER else "assembler"
 
 
+def route_after_manager(state: dict[str, Any]) -> str:
+    """Same-country trips skip the flight worker (ground transport only)."""
+    return "hotel_worker" if state.get("same_country") else "flight_worker"
+
+
 # =====================================================================
 # Graph factory
 # =====================================================================
@@ -398,21 +407,35 @@ def build_graph(
         from backend.workers.activity_worker import activity_worker
         from backend.workers.flight_worker import flight_worker
         from backend.workers.hotel_worker import hotel_worker
+        from backend.workers.transport_worker import transport_worker
 
         worker_fns = {
             "flight_worker": flight_worker,
             "hotel_worker": hotel_worker,
             "activity_worker": activity_worker,
+            "transport_worker": transport_worker,
         }
 
     graph = StateGraph(TripState)
 
     graph.add_node("manager", _make_manager_node(emit))
     for worker_name, category, items_key in WORKER_PIPELINE:
+        worker_fn = worker_fns.get(worker_name)
+        if worker_fn is None:
+            # Partial stub maps (tests) omit later stages — an empty
+            # result lets the gate exhaust its rechecks and skip.
+            def _empty(
+                state: dict[str, Any],
+                _name: str = worker_name,
+                _key: str = items_key,
+            ) -> dict[str, Any]:
+                return {_key: [], "current_agent": _name, "llm_calls": 0}
+
+            worker_fn = _empty
         graph.add_node(
             worker_name,
             _make_worker_node(
-                worker_name, category, items_key, worker_fns[worker_name], emit
+                worker_name, category, items_key, worker_fn, emit
             ),
         )
     graph.add_node("budget_gate", budget_gate_node)
@@ -421,7 +444,12 @@ def build_graph(
 
     # Static edges
     graph.add_edge(START, "manager")
-    graph.add_edge("manager", "flight_worker")
+    # Same-country trips never see the flight worker (step 3C.2).
+    graph.add_conditional_edges(
+        "manager",
+        route_after_manager,
+        {"flight_worker": "flight_worker", "hotel_worker": "hotel_worker"},
+    )
     for worker_name, _, _ in WORKER_PIPELINE:
         graph.add_edge(worker_name, "budget_gate")
     graph.add_edge("assembler", END)
@@ -433,6 +461,7 @@ def build_graph(
             "flight_worker",
             "hotel_worker",
             "activity_worker",
+            "transport_worker",
             "replan",
             "assembler",
         )
@@ -441,7 +470,16 @@ def build_graph(
     graph.add_conditional_edges(
         "replan",
         route_after_replan,
-        {name: name for name in ("flight_worker", "hotel_worker", "activity_worker", "assembler")},
+        {
+            name: name
+            for name in (
+                "flight_worker",
+                "hotel_worker",
+                "activity_worker",
+                "transport_worker",
+                "assembler",
+            )
+        },
     )
 
     return graph.compile(checkpointer=checkpointer)
