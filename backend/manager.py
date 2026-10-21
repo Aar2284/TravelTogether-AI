@@ -40,6 +40,7 @@ from backend.prompts import (
 from backend.workers.base import EventEmit, default_emit, log_event
 from backend.workers.budget_worker import gate
 from tools.knowledge_tool import destination_brief
+from tools.transport_tool import same_country
 
 
 # Maximum re-plan attempts before graceful failure
@@ -172,6 +173,17 @@ def parse_request(
         f"{plan['currency']}, interests: {plan['interests']}",
     )
 
+    # Ground truth for skipping flights (step 3C.2): same-country trips
+    # are ground-transport trips. Unresolvable → False (run flights).
+    plan["same_country"] = (
+        same_country(plan["origin"], plan["destination"]) is True
+    )
+    if plan["same_country"]:
+        emit(
+            "agent_thought",
+            "Same-country trip — ground transport only, skipping flights.",
+        )
+
     return plan
 
 
@@ -271,7 +283,8 @@ def build_replan_instructions(
     """Ask the LLM for cheaper-alternative instructions.
 
     Returns a dict with keys: ``cheaper_flight``, ``cheaper_hotel``,
-    ``cheaper_activities``, ``max_nights_hint``, ``note``.
+    ``cheaper_activities``, ``cheaper_transport``, ``max_nights_hint``,
+    ``note``.
     """
     emit = emit or default_emit
     emit("agent_start", "Planner Manager is replanning for a tighter budget…")
@@ -310,6 +323,7 @@ def build_replan_instructions(
         "cheaper_flight": str(plan.get("cheaper_flight") or ""),
         "cheaper_hotel": str(plan.get("cheaper_hotel") or ""),
         "cheaper_activities": str(plan.get("cheaper_activities") or ""),
+        "cheaper_transport": str(plan.get("cheaper_transport") or ""),
         "max_nights_hint": plan.get("max_nights_hint"),
         "note": str(plan.get("note") or "Adjusting plan to fit your budget."),
     }
@@ -360,11 +374,13 @@ def run_manager(
         from backend.workers.flight_worker import flight_worker
         from backend.workers.hotel_worker import hotel_worker
         from backend.workers.activity_worker import activity_worker
+        from backend.workers.transport_worker import transport_worker
 
         worker_fns = {
             "flight_worker": flight_worker,
             "hotel_worker": hotel_worker,
             "activity_worker": activity_worker,
+            "transport_worker": transport_worker,
         }
 
     # ---- step 1: parse ----
@@ -379,6 +395,7 @@ def run_manager(
         "currency": plan["currency"],
         "interests": plan["interests"],
         "transport_modes": plan["transport_modes"],
+        "same_country": bool(plan.get("same_country")),
         "destination_brief": plan.get("destination_brief") or "",
         "budget_remaining": plan["budget_total"],
         "chosen_items": {"flights": [], "hotels": [], "activities": [], "transport": []},
@@ -396,13 +413,32 @@ def run_manager(
         ("flight_worker", "flights", "flight_items"),
         ("hotel_worker", "hotels", "hotel_items"),
         ("activity_worker", "activities", "activity_items"),
+        ("transport_worker", "transport", "transport_items"),
     ]
 
     # ---- step 2: delegate + gate with replan loop ----
     replan_count = 0
 
     for worker_name, category, items_key in worker_pipeline:
-        worker_fn = worker_fns[worker_name]
+        # Same-country trips never fly (step 3C.2) — ground transport
+        # only; the transport worker runs later in the pipeline.
+        if worker_name == "flight_worker" and state.get("same_country"):
+            emit(
+                "status",
+                "Same-country trip — skipping flights (ground transport only).",
+            )
+            state["agent_log"] = log_event(
+                state, "manager", "skip_flights", "skipped"
+            )
+            continue
+        worker_fn = worker_fns.get(worker_name)
+        if worker_fn is None:
+            # Partial worker map (tests passing only some stages) —
+            # no stub, no gate: that stage simply doesn't run.
+            state["agent_log"] = log_event(
+                state, "manager", f"skip_{category}", "skipped"
+            )
+            continue
         attempt = 0
         max_attempts = MAX_REPLAN + 1  # 1 initial + 2 replans
 
@@ -494,6 +530,7 @@ def run_manager(
                     "flights": "cheaper_flight",
                     "hotels": "cheaper_hotel",
                     "activities": "cheaper_activities",
+                    "transport": "cheaper_transport",
                 }.get(category, "")
 
                 if hint_key and replan.get(hint_key):
