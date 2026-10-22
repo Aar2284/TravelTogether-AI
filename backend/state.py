@@ -24,6 +24,7 @@ class TripState(TypedDict, total=False):
     currency: str                    # e.g. "BDT"
     interests: list[str]             # e.g. ["food", "temples"]
     transport_modes: list[str]       # subset of ["flight", "train", "taxi", "own_vehicle"]
+    same_country: bool               # True → skip flights, ground transport only (3C.2)
 
     # ---- shared memory (workers write, budget gates) ----
     budget_remaining: float
