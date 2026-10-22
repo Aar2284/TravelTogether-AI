@@ -2086,6 +2086,13 @@ body.chat-page::before { display: none; }
     border-color: rgba(217, 84, 43, 0.3);
 }
 
+.rc-cost.est {
+    color: #8a5a12;
+    background: rgba(233, 161, 59, 0.12);
+    border-color: rgba(233, 161, 59, 0.45);
+    font-style: italic;
+}
+
 .rc-cost.muted {
     color: var(--ink-soft);
     background: var(--paper-deep);
