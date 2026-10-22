@@ -100,6 +100,9 @@ def assemble_itinerary(state: dict[str, Any]) -> dict[str, Any]:
                 "cost": None if item.get("estimated") else item.get("cost"),
                 "currency": item.get("currency") or currency,
                 "kind": "transport",
+                # display-only estimate fields (never summed anywhere)
+                "estimated": bool(item.get("estimated")),
+                "estimated_cost": item.get("estimated_cost"),
             }
         )
 
