@@ -194,7 +194,21 @@ function renderTripSummary(itin) {
    Structured full report (3B.4) — bookings, day cards, note.
    ============================================================ */
 
-function costChip(cost, currency, kind) {
+function costChip(cost, currency, kind, item) {
+    // Flagged ground estimate (3C.2): show ≈ X (est.) — display only,
+    // never part of any verified sum.
+    if (
+        item &&
+        item.estimated &&
+        typeof item.estimated_cost === "number" &&
+        isFinite(item.estimated_cost)
+    ) {
+        return (
+            '<span class="rc-cost est">≈ ' +
+            money(item.estimated_cost, item.currency || currency) +
+            " (est.)</span>"
+        );
+    }
     if (typeof cost === "number" && isFinite(cost)) {
         return '<span class="rc-cost">' + money(cost, currency) + "</span>";
     }
@@ -216,7 +230,8 @@ function renderItinerary(itin) {
     // ---- bookings strip ------------------------------------------
     const flights = (itin.flights || []).filter(Boolean);
     const hotels = (itin.hotels || []).filter(Boolean);
-    if (flights.length || hotels.length) {
+    const transport = (itin.transport || []).filter(Boolean);
+    if (flights.length || hotels.length || transport.length) {
         html += '<div class="rc-bookings">';
         flights.forEach((f) => {
             const status = f.status
@@ -242,6 +257,18 @@ function renderItinerary(itin) {
                 "<div><b>" + escapeHtml(String(h.name || "Stay")) + "</b>" + why +
                 "</div>" + price + "</div>";
         });
+        transport.forEach((t) => {
+            const why = t.why
+                ? '<span class="rc-sub">' + escapeHtml(String(t.why)) + "</span>"
+                : "";
+            html +=
+                '<div class="rc-book"><span class="rc-ico" aria-hidden="true">🚆</span>' +
+                "<div><b>" + escapeHtml(String(t.description || "Transport")) +
+                "</b>" + why +
+                "</div>" +
+                costChip(t.cost, t.currency || currency, "transport", t) +
+                "</div>";
+        });
         html += "</div>";
     }
 
@@ -266,7 +293,7 @@ function renderItinerary(itin) {
                     '<div class="rc-act">' +
                     '<span class="rc-time">' + escapeHtml(String(time)) + "</span>" +
                     '<span class="rc-name">' + escapeHtml(String(a.activity || "")) + "</span>" +
-                    costChip(a.cost, a.currency || currency, a.kind) +
+                    costChip(a.cost, a.currency || currency, a.kind, a) +
                     "</div>";
             });
             html += "</div>";
