@@ -65,6 +65,7 @@ Return ONLY a JSON object:
   "cheaper_flight": "<instruction for Flight Worker, e.g. 'prefer economy, midweek, layovers ok'>",
   "cheaper_hotel": "<instruction for Hotel Worker, e.g. 'hostels/guesthouses, outside city center'>",
   "cheaper_activities": "<instruction for Activity Worker, e.g. 'free walking tours, parks, temples'>",
+  "cheaper_transport": "<instruction for Transport Worker, e.g. 'skip taxis, prefer trains/buses'>",
   "max_nights_hint": <int or null>,
   "note": "<one sentence to show the user about what changed>"
 }
