@@ -119,6 +119,25 @@ CITY_MAIN_AIRPORT = {
     "frankfurt": "FRA",
 }
 
+# Metropolitan / city IATA codes that are NOT airports (LLMs love to
+# emit them: "Tokyo" → TYO). AviationStack only accepts real airport
+# codes, so map these to the city's primary airport before querying.
+METRO_MAIN_AIRPORT = {
+    "TYO": "NRT",
+    "NYC": "JFK",
+    "LON": "LHR",
+    "PAR": "CDG",
+    "MIL": "MXP",
+    "MOW": "SVO",
+    "SAO": "GRU",
+    "BUE": "EZE",
+    "RIO": "GIG",
+    "SEL": "ICN",
+    "OSA": "KIX",
+    "SPK": "CTS",
+    "YTO": "YYZ",
+}
+
 
 def clean_text(text: str) -> str:
     text = text.lower().strip()
@@ -238,6 +257,15 @@ def resolve_location_to_iata(location: str):
         code = raw_location.upper()
         if code in AIRPORTS:
             return code
+        # City/metropolitan code (TYO, NYC…) → primary airport.
+        metro = METRO_MAIN_AIRPORT.get(code)
+        if metro:
+            return metro
+        # An uppercase code-shaped token that is neither an airport nor
+        # a metro code: returning None beats the fuzzy city matcher
+        # below guessing nonsense (TYO → TYE).
+        if raw_location.isupper():
+            return None
 
     location_clean = clean_text(raw_location)
 
@@ -266,10 +294,10 @@ def resolve_location_to_iata(location: str):
 
         if city == location_clean:
             score += 100
-        elif location_clean in city:
+        elif re.search(rf"\b{re.escape(location_clean)}\b", city):
             score += 70
 
-        if location_clean in name:
+        if re.search(rf"\b{re.escape(location_clean)}\b", name):
             score += 50
 
         if score > 0 and "international" in name:
@@ -354,8 +382,10 @@ def parse_route(query: str):
     codes = re.findall(r"\b[A-Z]{3}\b", q)
 
     if len(codes) >= 2:
-        dep = codes[0].upper()
-        arr = codes[1].upper()
+        # Resolve through the same city/metro-aware path as names —
+        # raw TYO would query AviationStack for a non-existent airport.
+        dep = resolve_location_to_iata(codes[0]) or codes[0]
+        arr = resolve_location_to_iata(codes[1]) or codes[1]
         return dep, arr
 
     # Pattern: from X to Y
