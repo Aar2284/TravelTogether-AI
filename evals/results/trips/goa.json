@@ -1,0 +1,155 @@
+{
+  "query": "4 days in Goa from Dhaka, budget 1500 USD, beaches and nightlife",
+  "answer": "# Your trip: DAC → GOI\n\n**4 days** · budget 1500.0 USD · interests: beaches, nightlife\n\n## Day 1\n- — 🏨 The Mara by AvantStay | Rooftop + Pool + Hot Tub | Walk to Laguna Beach + Dining — 5★ guest rating — price unverified\n- 09:00 THE 10 BEST Cheap Things to Do in Goa (2026) — price unverified\n- 11:00 Goa Travel Guide 2026: Beaches, Budget, Nightlife & Reach — price unverified\n- 14:00 Goa Travel Guide 2026: Beaches, Churches & Nightlife — price unverified\n- — 🚕 Local transfers around GOI — price unverified\n\n## Day 2\n- — 🏨 The Mara by AvantStay | Rooftop + Pool + Hot Tub | Walk to Laguna Beach + Dining — 5★ guest rating — price unverified\n- 09:00 30 Best Things To Do In Goa in 2026 | TravelTriangle — 400.0 USD\n- 11:00 25 Best Things to Do in Goa in 2026: Full Guide — price unverified\n\n## Day 3\n- — 🏨 The Mara by AvantStay | Rooftop + Pool + Hot Tub | Walk to Laguna Beach + Dining — 5★ guest rating — price unverified\n\n## Day 4\n- — 🏨 The Mara by AvantStay | Rooftop + Pool + Hot Tub | Walk to Laguna Beach + Dining — 5★ guest rating — price unverified\n\n## Good to know\nOverview & practical facts:\nVasco da Gama is a port city in the west coast Indian state Goa. Vasco is Goa's most populous overgrown town and the adjoining Mormugao port are busy, dusty and mainly commercial centres.\n\n1 Dabolim Airport (GOI IATA, Goa International Airport) (on the city's outskirts at Dabolim). Goa's busiest airport. It is served domestically by Air India and internationally by Qatar Airways, Kuwait Airways and SriLankan Airlines. There are seasonal charter flights from Europe. (updated Dec 2022)\n\nGet around in a car, bus, scooter, or on foot. Like in the rest of Goa, two-wheeler motorcycle taxis are available. You will find them usually painted in yellow and black (the colour of taxis in parts of India, including Mumbai) and their riders are locally called pilots.…\n\n**Verified total:** 982.0 USD / budget 1500.0 USD\n_⚠ 5 item(s) price unverified_\n✅ Within budget",
+  "itinerary": {
+    "trip": {
+      "origin": "DAC",
+      "destination": "GOI",
+      "days": 4,
+      "interests": [
+        "beaches",
+        "nightlife"
+      ],
+      "budget_total": 1500.0,
+      "currency": "USD"
+    },
+    "flights": [],
+    "hotels": [
+      {
+        "type": "hotel",
+        "name": "The Mara by AvantStay | Rooftop + Pool + Hot Tub | Walk to Laguna Beach + Dining",
+        "location": null,
+        "nights": 3,
+        "cost": 582.0,
+        "currency": "USD",
+        "why": "5★ guest rating",
+        "source": "serpapi"
+      }
+    ],
+    "transport": [
+      {
+        "mode": "transfer",
+        "description": "Local transfers around GOI",
+        "cost": null,
+        "currency": null,
+        "why": "Ask your hotel for the fare — not verified here.",
+        "source": "transfer note"
+      }
+    ],
+    "days": [
+      {
+        "day": 1,
+        "summary": "3 planned activity/activities",
+        "activities": [
+          {
+            "time": "—",
+            "activity": "🏨 The Mara by AvantStay | Rooftop + Pool + Hot Tub | Walk to Laguna Beach + Dining — 5★ guest rating",
+            "cost": null,
+            "currency": "USD",
+            "kind": "hotel"
+          },
+          {
+            "time": "09:00",
+            "activity": "THE 10 BEST Cheap Things to Do in Goa (2026)",
+            "cost": null,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": "beaches"
+          },
+          {
+            "time": "11:00",
+            "activity": "Goa Travel Guide 2026: Beaches, Budget, Nightlife & Reach",
+            "cost": null,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": "beaches"
+          },
+          {
+            "time": "14:00",
+            "activity": "Goa Travel Guide 2026: Beaches, Churches & Nightlife",
+            "cost": null,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": "beaches"
+          },
+          {
+            "time": "—",
+            "activity": "🚕 Local transfers around GOI",
+            "cost": null,
+            "currency": "USD",
+            "kind": "transport",
+            "estimated": false,
+            "estimated_cost": null
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "summary": "2 planned activity/activities",
+        "activities": [
+          {
+            "time": "—",
+            "activity": "🏨 The Mara by AvantStay | Rooftop + Pool + Hot Tub | Walk to Laguna Beach + Dining — 5★ guest rating",
+            "cost": null,
+            "currency": "USD",
+            "kind": "hotel"
+          },
+          {
+            "time": "09:00",
+            "activity": "30 Best Things To Do In Goa in 2026 | TravelTriangle",
+            "cost": 400.0,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": null
+          },
+          {
+            "time": "11:00",
+            "activity": "25 Best Things to Do in Goa in 2026: Full Guide",
+            "cost": null,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": null
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "summary": "0 planned activity/activities",
+        "activities": [
+          {
+            "time": "—",
+            "activity": "🏨 The Mara by AvantStay | Rooftop + Pool + Hot Tub | Walk to Laguna Beach + Dining — 5★ guest rating",
+            "cost": null,
+            "currency": "USD",
+            "kind": "hotel"
+          }
+        ]
+      },
+      {
+        "day": 4,
+        "summary": "0 planned activity/activities",
+        "activities": [
+          {
+            "time": "—",
+            "activity": "🏨 The Mara by AvantStay | Rooftop + Pool + Hot Tub | Walk to Laguna Beach + Dining — 5★ guest rating",
+            "cost": null,
+            "currency": "USD",
+            "kind": "hotel"
+          }
+        ]
+      }
+    ],
+    "good_to_know": "Overview & practical facts:\nVasco da Gama is a port city in the west coast Indian state Goa. Vasco is Goa's most populous overgrown town and the adjoining Mormugao port are busy, dusty and mainly commercial centres.\n\n1 Dabolim Airport (GOI IATA, Goa International Airport) (on the city's outskirts at Dabolim). Goa's busiest airport. It is served domestically by Air India and internationally by Qatar Airways, Kuwait Airways and SriLankan Airlines. There are seasonal charter flights from Europe. (updated Dec 2022)\n\nGet around in a car, bus, scooter, or on foot. Like in the rest of Goa, two-wheeler motorcycle taxis are available. You will find them usually painted in yellow and black (the colour of taxis in parts of India, including Mumbai) and their riders are locally called pilots. Motorcycle taxis tend to be more reasonably priced, especially if you're travelling alone and don't mind roughing it out a bit.\n\nThe \"Japanese Garden\" up the hill in a place called Sada. It is in a hill top facing the ocean. The route to the garden from the Vasco station gives a good view of the ships in the ocean in the Goan shipyards on your right hand side. It is seated in a beautiful calm place. You can sit on top and watch the ocean, or walk down to a temple at the shore. There is a sidewalk that takes you to the navy apartments nearby. It is not a usual tourist spot. It is very quiet and calm in the daytime and the ideal time to visit would be early mornings or evenings. Beaches: Bogmalo is a small beautiful beach behind the airport. But the water can get very rough here. Velsao is a long fantastic beach a little further from the airport. But it is absolutely lonely most of the time, nobody is around! It is not dangerous, but can be lonely!\n(source: Wikivoyage)\n\nCurrent entry & season info (web search):\n1. **Consulate General of India, Seattle**\n   https://indiainseattle.gov.in/pages/NDc,\n   Maximum stay by a foreigner in India on an e-Tourist visa or regular paper Tourist visa or both in one calendar year shall be restricted to 180 days. Foreign nationals will not be allowed to enter India through land routes on e-Tourist Visa/regular paper Tourist Visa.\n\nFor issue of any visa, the...\n\n2. **Visa Guidelines for USA Passport Holder | Consulate General of India, San Francisco, USA**\n   https://www.cgisf.gov.in/page/visa-guidelines-for-usa-passport-holder\n   Maximum stay by a foreigner in India on an e-Tourist visa or regular paper Tourist visa or both in one calendar year shall be restricted to 180 days. Foreign nationals will not be allowed to enter India through land routes on e-Tourist Visa/regular paper Tourist Visa.\n\n1. **Weather in GOI**\n   https://www.weatherapi.com/\n   {\"location\": {\"name\": \"Goa International Airport\", \"region\": \"Vasco\", \"country\": \"India\", \"localtime\": \"2026-11-27 19:04\"}, \"current\": {\"last_updated\": \"2026-11-27 19:00\", \"temp_c\": 27.2, \"temp_f\": 81.0, \"feelslike_c\": 29.9, \"feelslike_f\": 85.8, \"humidity\": 77, \"wind_kph\": 4.7, \"wind_mph\":…",
+    "totals": {
+      "verified_cost": 982.0,
+      "unverified_items": 5,
+      "budget_total": 1500.0,
+      "remaining_verified": 518.0,
+      "within_budget": true,
+      "budget_check_complete": false,
+      "currency": "USD"
+    }
+  },
+  "llm_calls": 2,
+  "source": "live"
+}

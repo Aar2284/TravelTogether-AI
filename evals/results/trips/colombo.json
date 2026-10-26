@@ -1,0 +1,231 @@
+{
+  "query": "4 days in Colombo from Dhaka, budget 1500 USD, beaches and nightlife",
+  "answer": "# Your trip: DAC → CMB\n\n**4 days** · budget 1500.0 USD · interests: beaches, nightlife\n\n## Day 1\n- — ✈ FitsAir 8D932 (Zia International → Bandaranaike International) — price unverified\n- — ✈ fitsair X1458 (Zia International → Bandaranaike International) — price unverified\n- — ✈ SriLankan Airlines UL190 (Zia International → Bandaranaike International) — price unverified\n- — ✈ Ethiopian Airlines ET4256 (Zia International → Bandaranaike International) — price unverified\n- — 🏨 The Empyrean Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Top 5 Colombo Beaches That Every Traveler Must Visit — price unverified\n- 11:00 Top 10 Night Clubs in Colombo (2026) — price unverified\n- 14:00 Sri Lanka Nightlife: Best Bars, Beaches and Parties 2026 — price unverified\n- — 🚕 Local transfers around CMB — price unverified\n\n## Day 2\n- — 🏨 The Empyrean Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Things to do in Colombo| BudgetAir.co.uk — price unverified\n\n## Day 3\n- — 🏨 The Empyrean Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Les 5 plages de Colombo que chaque voyageur doit visiter — price unverified\n\n## Day 4\n- — ✈ fitsair A15182 (Zia International → Bandaranaike International) — price unverified\n- — 🏨 The Empyrean Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n\n## Good to know\nOverview & practical facts:\nNegombo is a quiet town in the western coastal area of Sri Lanka, with a tourist strip to the north on Jetwing Beach. Its key attraction is its proximity to the international airport. Formerly the haunt of budget travellers, rising hotel rates and luxury resorts haven't really increased its attractiveness.\n\nA trishaw will cost Rs 2,500—3,000 from/to Colombo and Rs 500–600 from/to Negombo, best to book with Pickme or Uber. Besides, most hotels can arrange pricey pickups. 1 Katunayake (aka 18th Mile Post) at the western main road has many north- and southbound buses and the railway. It's a 30-min walk there. A train (3rd class) via 2 Katunayake South station is Rs 80 from/to Colombo and Rs 50 from/to Negombo. It's a 15-min walk to the local 3 Katunayake Bus…\n\n**Verified total:** 189.0 USD / budget 1500.0 USD\n_⚠ 11 item(s) price unverified_\n✅ Within budget",
+  "itinerary": {
+    "trip": {
+      "origin": "DAC",
+      "destination": "CMB",
+      "days": 4,
+      "interests": [
+        "beaches",
+        "nightlife"
+      ],
+      "budget_total": 1500.0,
+      "currency": "USD"
+    },
+    "flights": [
+      {
+        "type": "flight",
+        "description": "FitsAir 8D932 (Zia International → Bandaranaike International)",
+        "cost": null,
+        "currency": null,
+        "status": "landed",
+        "scheduled": ""
+      },
+      {
+        "type": "flight",
+        "description": "fitsair A15182 (Zia International → Bandaranaike International)",
+        "cost": null,
+        "currency": null,
+        "status": "landed",
+        "scheduled": ""
+      },
+      {
+        "type": "flight",
+        "description": "fitsair X1458 (Zia International → Bandaranaike International)",
+        "cost": null,
+        "currency": null,
+        "status": "landed",
+        "scheduled": ""
+      },
+      {
+        "type": "flight",
+        "description": "SriLankan Airlines UL190 (Zia International → Bandaranaike International)",
+        "cost": null,
+        "currency": null,
+        "status": "landed",
+        "scheduled": ""
+      },
+      {
+        "type": "flight",
+        "description": "Ethiopian Airlines ET4256 (Zia International → Bandaranaike International)",
+        "cost": null,
+        "currency": null,
+        "status": "landed",
+        "scheduled": ""
+      }
+    ],
+    "hotels": [
+      {
+        "type": "hotel",
+        "name": "The Empyrean Hotel",
+        "location": null,
+        "nights": 3,
+        "cost": 189.0,
+        "currency": "USD",
+        "why": "4.1★ guest rating · 3-star hotel",
+        "source": "serpapi"
+      }
+    ],
+    "transport": [
+      {
+        "mode": "transfer",
+        "description": "Local transfers around CMB",
+        "cost": null,
+        "currency": null,
+        "why": "Ask your hotel for the fare — not verified here.",
+        "source": "transfer note"
+      }
+    ],
+    "days": [
+      {
+        "day": 1,
+        "summary": "3 planned activity/activities",
+        "activities": [
+          {
+            "time": "—",
+            "activity": "✈ FitsAir 8D932 (Zia International → Bandaranaike International)",
+            "cost": null,
+            "currency": "USD",
+            "kind": "flight"
+          },
+          {
+            "time": "—",
+            "activity": "✈ fitsair X1458 (Zia International → Bandaranaike International)",
+            "cost": null,
+            "currency": "USD",
+            "kind": "flight"
+          },
+          {
+            "time": "—",
+            "activity": "✈ SriLankan Airlines UL190 (Zia International → Bandaranaike International)",
+            "cost": null,
+            "currency": "USD",
+            "kind": "flight"
+          },
+          {
+            "time": "—",
+            "activity": "✈ Ethiopian Airlines ET4256 (Zia International → Bandaranaike International)",
+            "cost": null,
+            "currency": "USD",
+            "kind": "flight"
+          },
+          {
+            "time": "—",
+            "activity": "🏨 The Empyrean Hotel — 4.1★ guest rating · 3-star hotel",
+            "cost": null,
+            "currency": "USD",
+            "kind": "hotel"
+          },
+          {
+            "time": "09:00",
+            "activity": "Top 5 Colombo Beaches That Every Traveler Must Visit",
+            "cost": null,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": "beaches"
+          },
+          {
+            "time": "11:00",
+            "activity": "Top 10 Night Clubs in Colombo (2026)",
+            "cost": null,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": "nightlife"
+          },
+          {
+            "time": "14:00",
+            "activity": "Sri Lanka Nightlife: Best Bars, Beaches and Parties 2026",
+            "cost": null,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": "beaches"
+          },
+          {
+            "time": "—",
+            "activity": "🚕 Local transfers around CMB",
+            "cost": null,
+            "currency": "USD",
+            "kind": "transport",
+            "estimated": false,
+            "estimated_cost": null
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "summary": "1 planned activity/activities",
+        "activities": [
+          {
+            "time": "—",
+            "activity": "🏨 The Empyrean Hotel — 4.1★ guest rating · 3-star hotel",
+            "cost": null,
+            "currency": "USD",
+            "kind": "hotel"
+          },
+          {
+            "time": "09:00",
+            "activity": "Things to do in Colombo| BudgetAir.co.uk",
+            "cost": null,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": "nightlife"
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "summary": "1 planned activity/activities",
+        "activities": [
+          {
+            "time": "—",
+            "activity": "🏨 The Empyrean Hotel — 4.1★ guest rating · 3-star hotel",
+            "cost": null,
+            "currency": "USD",
+            "kind": "hotel"
+          },
+          {
+            "time": "09:00",
+            "activity": "Les 5 plages de Colombo que chaque voyageur doit visiter",
+            "cost": null,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": null
+          }
+        ]
+      },
+      {
+        "day": 4,
+        "summary": "0 planned activity/activities",
+        "activities": [
+          {
+            "time": "—",
+            "activity": "✈ fitsair A15182 (Zia International → Bandaranaike International)",
+            "cost": null,
+            "currency": "USD",
+            "kind": "flight"
+          },
+          {
+            "time": "—",
+            "activity": "🏨 The Empyrean Hotel — 4.1★ guest rating · 3-star hotel",
+            "cost": null,
+            "currency": "USD",
+            "kind": "hotel"
+          }
+        ]
+      }
+    ],
+    "good_to_know": "Overview & practical facts:\nNegombo is a quiet town in the western coastal area of Sri Lanka, with a tourist strip to the north on Jetwing Beach. Its key attraction is its proximity to the international airport. Formerly the haunt of budget travellers, rising hotel rates and luxury resorts haven't really increased its attractiveness.\n\nA trishaw will cost Rs 2,500—3,000 from/to Colombo and Rs 500–600 from/to Negombo, best to book with Pickme or Uber. Besides, most hotels can arrange pricey pickups. 1 Katunayake (aka 18th Mile Post) at the western main road has many north- and southbound buses and the railway. It's a 30-min walk there. A train (3rd class) via 2 Katunayake South station is Rs 80 from/to Colombo and Rs 50 from/to Negombo. It's a 15-min walk to the local 3 Katunayake Bus Station (Aweriwatta Bus Station). (updated Feb 2025), which has direct connections to many major towns or cities in Sri Lanka, like Kandy, Kurunegala, Puttalam, Dambulla, etc. There used to be a free shuttle bus from the Arrival Terminal to Katunayake bus stop, but it's no longer available. This bus now goes to Colombo. You may try your luck asking the driver to drop you off at Katunayake, but he may ask for the full fare to Colombo, or just have the correct fare ready and avoid any discussions.\n\nBy trishaw Trishaws or \"tuk tuks\" are a common way to travel around. Be sure to negotiate your price ahead of the ride. These days, drivers tends to charge \"fixed price\" for tourists (e.g. Rs 200 from the Negombo Bus/Train Station to hotels in Lewis Place Street) and especially from Lewis Place it is difficult to catch the passing ones carrying locals if these \"stationary\" drivers are around. The PickMe app can be used to get a fare estimate, which is usually significantly lower than prices quoted by local drivers.\n(source: Wikivoyage)\n\nCurrent entry & season info (web search):\n1. **Sri Lanka Visa Guide 2026 | Tourist Visa, ETA & Entry Requirements**\n   https://tripsrilanka.lk/sri-lanka-visa-guide-2026\n   # Sri Lanka Visa Guide 2026\n## Common Visa Application Mistakes\nTaking a few brief moments to systematically review your digital form fields can seamlessly eliminate travel disruptions at airport check-in desks.\n\n## Arriving in Sri Lanka\n\nThe overwhelming majority of international tourist flight...\n\n1. **Colombo**\n   https://wildexpedition.com/destinations/colombo\n   # Colombo\n## When to visit\n### Best Time to Visit Colombo\n#### Intermonsoon Period (October–November)\n\nA transitional phase between monsoons, this period sees unpredictable weather—brief showers alternate with sunny spells. Temperatures remain warm, averaging 28°C–31°C, with moderate humidity.\n-...\n\n2. **Best Time to Visit Colombo | 30-Year Weather Analysis | 30YearWeather**\n   https://30yearweather.com/colombo/best-time-to-visit\n   # Best Time to Visit Colombo\n## Planning Your Trip to Colombo, Sri Lanka\nThe Colomboclimate varies throughout the year. April is the hottest month with average highs of 31°C, while…",
+    "totals": {
+      "verified_cost": 189.0,
+      "unverified_items": 11,
+      "budget_total": 1500.0,
+      "remaining_verified": 1311.0,
+      "within_budget": true,
+      "budget_check_complete": false,
+      "currency": "USD"
+    }
+  },
+  "llm_calls": 2,
+  "source": "live"
+}

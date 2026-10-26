@@ -1,0 +1,184 @@
+{
+  "query": "5 days in Tokyo from Dhaka, budget 3000 USD, temples and street food",
+  "answer": "# Your trip: DAC → TYO\n\n**5 days** · budget 3000.0 USD · interests: temples, streetfood\n\n## Day 1\n- — ✈ Biman Bangladesh Airlines BG376 (Zia International → Narita International Airport) — price unverified\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n- 09:00 Tokyo Itinerary: 5 Days in Tokyo – Wild Junket — price unverified\n- 11:00 25+ Best Things to Do in Tokyo 2026: Free & Paid Activities by Area | JapanTripCost.com — price unverified\n- — 🚕 Local transfers around TYO — price unverified\n\n## Day 2\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n- 09:00 Tokyo Itinerary 5 Days Budget: How to Explore Tokyo Cheaply in 2026 | ItiMaker Travel Blog — price unverified\n\n## Day 3\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n- 09:00 Tokyo Itinerary: The Ultimate 5 — price unverified\n\n## Day 4\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n- 09:00 25 Best Things to Do in Tokyo 2026: Top Picks + Hidden Spots — price unverified\n\n## Day 5\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n\n## Good to know\nOverview & practical facts:\nTokyo can be broadly divided into the \"23 special wards\", \"Tama region\" and \"Islands\". This article is about the 23 special wards of Tokyo, which corresponds to what many think of as the \"city of Tokyo\". For information on Tokyo as a prefecture, Tama region and Islands, see Tokyo Metropolis.\n\nThe cost of living in Tokyo is not as astronomical as it once was. Deflation and market pressures have helped to make costs in Tokyo comparable to most other large cities in the developed world. Visitors from San Francisco, Los Angeles, New York, Chicago, London, Paris, Sydney, Toronto and Dublin will not find it any more expensive than back home. Rent will be significantly cheaper than big Western cities like NYC, London, San Francisco, and Los Angeles. Travelers should…\n\n**Verified total:** 636.0 USD / budget 3000.0 USD\n_⚠ 7 item(s) price unverified_\n✅ Within budget",
+  "itinerary": {
+    "trip": {
+      "origin": "DAC",
+      "destination": "TYO",
+      "days": 5,
+      "interests": [
+        "temples",
+        "streetfood"
+      ],
+      "budget_total": 3000.0,
+      "currency": "USD"
+    },
+    "flights": [
+      {
+        "type": "flight",
+        "description": "Biman Bangladesh Airlines BG376 (Zia International → Narita International Airport)",
+        "cost": null,
+        "currency": null,
+        "status": "scheduled",
+        "scheduled": ""
+      }
+    ],
+    "hotels": [
+      {
+        "type": "hotel",
+        "name": "By The Sea: Gorgeous ocean views with balcony!",
+        "location": null,
+        "nights": 4,
+        "cost": 636.0,
+        "currency": "USD",
+        "why": "4.973921★ guest rating",
+        "source": "serpapi"
+      }
+    ],
+    "transport": [
+      {
+        "mode": "transfer",
+        "description": "Local transfers around TYO",
+        "cost": null,
+        "currency": null,
+        "why": "Ask your hotel for the fare — not verified here.",
+        "source": "transfer note"
+      }
+    ],
+    "days": [
+      {
+        "day": 1,
+        "summary": "2 planned activity/activities",
+        "activities": [
+          {
+            "time": "—",
+            "activity": "✈ Biman Bangladesh Airlines BG376 (Zia International → Narita International Airport)",
+            "cost": null,
+            "currency": "USD",
+            "kind": "flight"
+          },
+          {
+            "time": "—",
+            "activity": "🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating",
+            "cost": null,
+            "currency": "USD",
+            "kind": "hotel"
+          },
+          {
+            "time": "09:00",
+            "activity": "Tokyo Itinerary: 5 Days in Tokyo – Wild Junket",
+            "cost": null,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": "temples"
+          },
+          {
+            "time": "11:00",
+            "activity": "25+ Best Things to Do in Tokyo 2026: Free & Paid Activities by Area | JapanTripCost.com",
+            "cost": null,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": "temples"
+          },
+          {
+            "time": "—",
+            "activity": "🚕 Local transfers around TYO",
+            "cost": null,
+            "currency": "USD",
+            "kind": "transport",
+            "estimated": false,
+            "estimated_cost": null
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "summary": "1 planned activity/activities",
+        "activities": [
+          {
+            "time": "—",
+            "activity": "🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating",
+            "cost": null,
+            "currency": "USD",
+            "kind": "hotel"
+          },
+          {
+            "time": "09:00",
+            "activity": "Tokyo Itinerary 5 Days Budget: How to Explore Tokyo Cheaply in 2026 | ItiMaker Travel Blog",
+            "cost": null,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": null
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "summary": "1 planned activity/activities",
+        "activities": [
+          {
+            "time": "—",
+            "activity": "🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating",
+            "cost": null,
+            "currency": "USD",
+            "kind": "hotel"
+          },
+          {
+            "time": "09:00",
+            "activity": "Tokyo Itinerary: The Ultimate 5",
+            "cost": null,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": null
+          }
+        ]
+      },
+      {
+        "day": 4,
+        "summary": "1 planned activity/activities",
+        "activities": [
+          {
+            "time": "—",
+            "activity": "🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating",
+            "cost": null,
+            "currency": "USD",
+            "kind": "hotel"
+          },
+          {
+            "time": "09:00",
+            "activity": "25 Best Things to Do in Tokyo 2026: Top Picks + Hidden Spots",
+            "cost": null,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": null
+          }
+        ]
+      },
+      {
+        "day": 5,
+        "summary": "0 planned activity/activities",
+        "activities": [
+          {
+            "time": "—",
+            "activity": "🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating",
+            "cost": null,
+            "currency": "USD",
+            "kind": "hotel"
+          }
+        ]
+      }
+    ],
+    "good_to_know": "Overview & practical facts:\nTokyo can be broadly divided into the \"23 special wards\", \"Tama region\" and \"Islands\". This article is about the 23 special wards of Tokyo, which corresponds to what many think of as the \"city of Tokyo\". For information on Tokyo as a prefecture, Tama region and Islands, see Tokyo Metropolis.\n\nThe cost of living in Tokyo is not as astronomical as it once was. Deflation and market pressures have helped to make costs in Tokyo comparable to most other large cities in the developed world. Visitors from San Francisco, Los Angeles, New York, Chicago, London, Paris, Sydney, Toronto and Dublin will not find it any more expensive than back home. Rent will be significantly cheaper than big Western cities like NYC, London, San Francisco, and Los Angeles. Travelers should budget a similar amount of money for their stay in Tokyo as they would for any other great city in Europe, North America or Australia. Locals will know the bargains, but experienced cheapskates from anywhere in the world can get by with a little ingenuity. Tokyo is one of the most popular places to live in Japan. Rent for a single's apartment could range from US$500 to US$1,000 a month. Tokyo is so overwhelmingly crowded that many people live in apartments no bigger than 16 square meters (175 square feet). That being said, with excellent transportation throughout Tokyo and its outskirts, living five minutes further away from central Tokyo could mean hundreds of dollars less for living expenses each month or allow for larger housing. Many parts of Chiba, Saitama, Kanagawa, or even Ibaraki prefectures may allow the feeling of \"living in Tokyo\". Still, nothing compares to Tokyo itself in regards to waking up and stepping outside instantly into metropolitan life.\n(source: Wikivoyage)\n\nCurrent entry & season info (web search):\n1. **VISA | Ministry of Foreign Affairs of Japan**\n   https://www.mofa.go.jp/j_info/visit/visa/index.html\n   (\\Note) A visa is one of the requirements for entering Japan as defined by the \"Immigration Control and Refugee Recognition Act\", and it does not guarantee to enter Japan. Visas are issued at the Embassy, Consulate-General, Consular Office of Japan abroad. They cannot be obtained when you arrive in...\n\n2. **Entry requirements - Japan travel advice - GOV.UK**\n   https://www.gov.uk/foreign-travel-advice/japan/entry-requirements\n   If you’re visiting Japan, your passport must be valid for the length of your stay. No additional period of validity is required. You need a blank page for your visa stamp.\n\nCheck with your travel provider that your passport and other travel documents meet requirements. Renew your passport if you...\n\n1. **Weather in Tokyo, Japan**\n   https://www.weatherapi.com/\n   {\"location\": {\"name\": \"Tokyo\", \"region\": \"Tokyo\", \"country\": \"Japan\", \"localtime\": \"2026-11-27 04:05\"}, \"current\": {\"last_updated\": \"2026-11-27 04:00\", \"temp_c\": 9.1, \"temp_f\": 48.3, \"feelslike_c\": 7.0, \"feelslike_f\": 44.6, \"humidity\": 66, \"wind_kph\":…",
+    "totals": {
+      "verified_cost": 636.0,
+      "unverified_items": 7,
+      "budget_total": 3000.0,
+      "remaining_verified": 2364.0,
+      "within_budget": true,
+      "budget_check_complete": false,
+      "currency": "USD"
+    }
+  },
+  "llm_calls": 2,
+  "source": "live"
+}
