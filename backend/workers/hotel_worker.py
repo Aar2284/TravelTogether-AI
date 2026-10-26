@@ -70,6 +70,38 @@ def parse_hotel_snippets(raw: str, max_items: int = 4) -> list[dict[str, Any]]:
     return items
 
 
+def _select_stay(
+    items: list[dict[str, Any]], state: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """Present ONE stay to the gate, not every option.
+
+    The Budget Worker sums every item it is given — a list of priced
+    options reads as booking all of them at once and always blows the
+    budget. Pick the best-rated option that fits the remaining budget
+    (cheapest breaks ties); when nothing fits, still show the cheapest
+    so the gate can reject it honestly with the math.
+    """
+    priced = [i for i in items if i.get("cost") is not None]
+    if len(items) <= 1 or not priced:
+        return items  # single pick, or all-unverified (gate passes context)
+    remaining = state.get("budget_remaining")
+    if not isinstance(remaining, (int, float)) or isinstance(remaining, bool):
+        remaining = state.get("budget_total") or 0
+    try:
+        remaining = float(remaining)
+    except (TypeError, ValueError):
+        remaining = 0.0
+    affordable = [i for i in priced if float(i["cost"]) <= remaining]
+    pool = affordable or priced
+
+    def _key(item: dict[str, Any]) -> tuple[float, float]:
+        match = re.search(r"([\d.]+)\s*\u2605", str(item.get("why") or ""))
+        rating = float(match.group(1)) if match else 0.0
+        return (-rating, float(item["cost"]))
+
+    return [min(pool, key=_key)]
+
+
 def hotel_worker(
     state: dict[str, Any],
     emit: EventEmit | None = None,
@@ -111,6 +143,7 @@ def hotel_worker(
     raw = ""
     if items is not None:
         # SerpAPI path: real extracted prices (or None per property).
+        items = _select_stay(items, state)
         raw = search_results_text(destination, items)
     else:
         # Fallback: Tavily context only — names + location, no prices.
