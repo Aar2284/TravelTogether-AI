@@ -132,5 +132,5 @@ def transport_worker(
         "agent_log": log_event(
             state, "transport_worker", "ground_transport", "done"
         ),
-        "llm_calls": 0,
+        "llm_calls": state.get("llm_calls", 0),
     }
