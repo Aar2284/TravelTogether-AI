@@ -65,6 +65,10 @@ def parse_activity_snippets(raw: str) -> list[dict[str, Any]]:
         title_match = re.match(r"\*\*(.+?)\*\*", chunk)
         title = title_match.group(1) if title_match else chunk.splitlines()[0][:80]
         title = re.sub(r"\s*-\s*.*$", "", title).strip()  # drop trailing "- City"
+        # drop parse debris (orphan list markers, bare numbers) — a
+        # day card must never show an activity named "5"
+        if len(title) < 4 or not re.search(r"[A-Za-z]", title):
+            continue
 
         if _FREE_RE.search(chunk):
             cost: float | None = 0.0  # explicitly free = real zero
@@ -140,6 +144,36 @@ def build_days(
                 }
             )
         day_cards.append({"day": d, "activities": activities})
+
+    # Leftovers fill empty days before any day is left bare: the
+    # manager's "re-query on unscheduled" path does not exist yet, and
+    # an empty day card is a worse failure than a loosely-matched
+    # activity. Every bare day gets one first, then days top up to the
+    # 3/day cap. Fillers carry the candidate's own cost and stay
+    # untagged — no fakes.
+    leftover = list(unmatched)
+
+    def _fill(card: dict[str, Any], limit: int) -> None:
+        while len(card["activities"]) < limit and leftover:
+            cand = leftover.pop(0)
+            card["activities"].append(
+                {
+                    "time": _parse_time(
+                        cand["activity"], len(card["activities"])
+                    ),
+                    "activity": cand["activity"],
+                    "cost": cand["cost"],
+                    "currency": None,
+                    "interest_tag": None,
+                }
+            )
+
+    for card in day_cards:
+        if not card["activities"]:
+            _fill(card, 1)
+    for card in day_cards:
+        _fill(card, 3)
+    unmatched = leftover
 
     return {
         "days": day_cards,
