@@ -80,15 +80,26 @@ def flight_worker(
     query = sanitize(state.get("user_query", ""))
     budget = state.get("budget_total") or 0
 
+    # Route built from the parsed plan, not free text: user phrasing
+    # ("in Goa from Dhaka") breaks the tool's from/to parser and
+    # silently returns an unfiltered global flight list.
+    origin = str(state.get("origin") or "").strip()
+    destination = str(state.get("destination") or "").strip()
+    route_query = (
+        f"flights from {origin} to {destination}"
+        if origin and destination
+        else query
+    )
+
     emit("agent_start", "Flight Worker is searching live flight options…")
     emit(
         "agent_thought",
-        f"Route lookup for '{query[:80]}' "
+        f"Route lookup for '{route_query[:80]}' "
         f"(budget {budget:,.0f} {state.get('currency', '')})",
     )
 
     try:
-        raw = search_flights(query, limit=5)
+        raw = search_flights(route_query, limit=5)
     except Exception as exc:  # network / tool blow-up
         emit("agent_error", f"Flight search failed: {exc}")
         raise WorkerError(f"flight tool failed: {exc}") from exc
