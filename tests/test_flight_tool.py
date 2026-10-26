@@ -48,6 +48,14 @@ class TestResolveLocationToIata:
     def test_unknown_returns_none(self):
         assert resolve_location_to_iata("zzzqqqxxx") is None
 
+    def test_metro_code_maps_to_primary_airport(self):
+        assert resolve_location_to_iata("TYO") == "NRT"
+        assert resolve_location_to_iata("tyo") == "NRT"
+
+    def test_unknown_uppercase_code_returns_none_not_fuzzy(self):
+        # must never fall through to the city matcher (TYO → TYE bug)
+        assert resolve_location_to_iata("QQQ") is None
+
 
 class TestFindLocationMentions:
     def test_finds_multiple_locations(self):
@@ -67,6 +75,11 @@ class TestParseRoute:
 
     def test_direct_iata_codes(self):
         dep, arr = parse_route("DAC to NRT")
+        assert dep == "DAC"
+        assert arr == "NRT"
+
+    def test_metro_code_resolved_in_route(self):
+        dep, arr = parse_route("flights from DAC to TYO")
         assert dep == "DAC"
         assert arr == "NRT"
 
