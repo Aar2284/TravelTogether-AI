@@ -135,3 +135,7 @@ class TestReturnValue:
         assert isinstance(out["transport_results"], str)
         assert out["agent_log"], "agent_log must be populated"
         assert out["agent_log"][-1]["agent"] == "transport_worker"
+
+    def test_llm_calls_preserved_not_clobbered(self, no_net):
+        out = transport_worker(_state(llm_calls=7))
+        assert out["llm_calls"] == 7
