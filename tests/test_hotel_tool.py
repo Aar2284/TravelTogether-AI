@@ -407,3 +407,61 @@ def test_hotel_worker_uses_serp_items_when_available(monkeypatch):
     assert seen["nights"] == 2                 # max(days - 1, 1)
     assert "Beach Hut" in out["hotel_results"]
     assert out["hotel_results"].count("**") >= 1
+
+
+# ---------------------------------------------------------------------
+# Stay selection (eval fixes, 2026-12-13): the gate SUMS what it is
+# given, so the worker must present ONE stay, not every option.
+# ---------------------------------------------------------------------
+
+def _serp_item(name, cost, why):
+    return {
+        "type": "hotel", "name": name, "location": None, "nights": None,
+        "cost": cost, "currency": "USD" if cost is not None else None,
+        "why": why, "source": "serpapi",
+    }
+
+
+class TestSelectStay:
+    def test_single_item_unchanged(self):
+        from backend.workers import hotel_worker as hw
+        items = [_serp_item("Only", 100.0, "4.5\u2605 guest rating")]
+        assert hw._select_stay(items, {"budget_total": 1000}) is items
+
+    def test_all_unverified_passed_through(self):
+        from backend.workers import hotel_worker as hw
+        items = [_serp_item("A", None, "x"), _serp_item("B", None, "y")]
+        out = hw._select_stay(items, {"budget_total": 1000})
+        assert out == items
+
+    def test_picks_one_affordable_best_rated(self):
+        from backend.workers import hotel_worker as hw
+        items = [
+            _serp_item("Cheap", 100.0, "3.9\u2605 guest rating"),
+            _serp_item("Nice", 400.0, "4.8\u2605 guest rating"),
+            _serp_item("Cheapest", 50.0, "3.0\u2605 guest rating"),
+        ]
+        out = hw._select_stay(items, {"budget_remaining": 500})
+        assert len(out) == 1
+        assert out[0]["name"] == "Nice"
+
+    def test_nothing_affordable_picks_cheapest(self):
+        from backend.workers import hotel_worker as hw
+        items = [
+            _serp_item("A", 900.0, "4\u2605 guest rating"),
+            _serp_item("B", 700.0, "4\u2605 guest rating"),
+        ]
+        out = hw._select_stay(items, {"budget_remaining": 500})
+        assert len(out) == 1
+        assert out[0]["name"] == "B"  # gate gets the cheapest to reject
+
+    def test_budget_remaining_preferred_over_total(self):
+        from backend.workers import hotel_worker as hw
+        items = [
+            _serp_item("Fits", 80.0, "4\u2605 guest rating"),
+            _serp_item("Over", 500.0, "5\u2605 guest rating"),
+        ]
+        out = hw._select_stay(
+            items, {"budget_remaining": 100, "budget_total": 1000}
+        )
+        assert out[0]["name"] == "Fits"
