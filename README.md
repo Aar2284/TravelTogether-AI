@@ -115,6 +115,50 @@ curl -X POST http://127.0.0.1:8000/api/travel \
 4. The itinerary agent creates a practical travel plan.
 5. The final agent formats the result into a polished response.
 
+## Evals
+
+Two layers (steps 5.1–5.3), both under `evals/`:
+
+- **`evals/eval_rules.py`** — deterministic checks over the produced
+  itinerary + report text: budget ≤ limit, N day cards present, every
+  day has ≥1 activity, flights + hotel booked (cross-border trips), and
+  the report echoes the verified total.
+- **`evals/eval_judge.py`** — LLM-as-judge scoring each report 1–5 on
+  helpfulness, realism and structure.
+- **`evals/run_evals.py`** — runs the three sample queries and writes
+  `evals/results/results.json` + `results.md`. Exits non-zero when any
+  rule fails.
+
+```bash
+# offline: fixture itinerary, no API spend
+python evals/run_evals.py
+
+# full run: live agent + LLM judge (uses SerpAPI/Tavily/AviationStack budget)
+python evals/run_evals.py --live --judge
+
+# ignore cached trips and re-search
+python evals/run_evals.py --live --judge --fresh
+```
+
+Latest live run (2026-12-13):
+
+| id | source | rules | judge avg | failures |
+|----|--------|-------|-----------|----------|
+| tokyo | live | 5/5 | 1.33 | — |
+| colombo | live | 5/5 | 1.00 | — |
+| bangkok | live | 5/5 | 1.33 | — |
+
+Rules pass on all three routes. The judge scores are honestly low and
+point at content gaps, not plumbing bugs:
+
+- activity names come from web-search article titles (no LLM rewrite
+  layer yet), so day cards read like links rather than plans;
+- AviationStack reports live flight status only — flight lines are
+  correctly marked "price unverified" (no fares exist in that data);
+- the per-day hotel line carries no per-night split by design, so it
+  renders "price unverified" even though the stay cost is verified in
+  the totals block.
+
 ## Contributing
 
 Contributions are welcome. If you want to improve the app, add new travel features, or fix issues:
