@@ -4,13 +4,23 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-client = TavilyClient(
-    api_key= os.getenv("TAVILY_API_KEY")
-)
+# Lazy singleton: built on first search, never at import time — the app
+# must boot (and /health must answer) even when no key is configured,
+# and tests can monkeypatch this attribute before first use.
+client: TavilyClient | None = None
+
+
+def _get_client() -> TavilyClient:
+    global client
+    if client is None:
+        client = TavilyClient(
+            api_key= os.getenv("TAVILY_API_KEY")
+        )
+    return client
 
 
 def tavily_search(query):
-    response = client.search(
+    response = _get_client().search(
         query= query,
         max_results= 5
     )
