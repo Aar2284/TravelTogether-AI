@@ -70,3 +70,101 @@ class TestParseSnippets:
         assert "Old Fort Tour" in names
         assert "5" not in names
         assert "10" not in names
+
+
+class TestPolish:
+    def test_rewrites_titles(self, monkeypatch):
+        import backend.workers.activity_worker as aw
+
+        monkeypatch.setattr(
+            aw,
+            "invoke_llm_json",
+            lambda msgs, **k: [
+                "Meiji Shrine Visit",
+                "Tsukiji Outer Market Tour",
+            ],
+        )
+        cands = [
+            {
+                "activity": "Tokyo Itinerary 5 Days Budget: How to Explore "
+                "Tokyo Cheaply in 2026 | ItiMaker Travel Blog",
+                "cost": None,
+                "source": "u",
+            },
+            {"activity": "25 Best Things to Do in Tokyo 2026", "cost": 5.0, "source": "u"},
+        ]
+        out, called = aw.polish_activity_titles(cands)
+        assert called is True
+        assert out[0]["activity"] == "Meiji Shrine Visit"
+        assert out[1]["activity"] == "Tsukiji Outer Market Tour"
+        assert out[0]["cost"] is None   # other fields untouched
+        assert out[1]["cost"] == 5.0
+
+    def test_llm_failure_keeps_originals(self, monkeypatch):
+        import backend.workers.activity_worker as aw
+
+        def boom(*a, **k):
+            raise RuntimeError("no key")
+
+        monkeypatch.setattr(aw, "invoke_llm_json", boom)
+        cands = [{"activity": "Some Activity Title", "cost": 5.0, "source": "x"}]
+        out, called = aw.polish_activity_titles(cands)
+        assert called is False
+        assert out[0]["activity"] == "Some Activity Title"
+        assert out[0]["cost"] == 5.0
+
+    def test_wrong_length_keeps_originals(self, monkeypatch):
+        import backend.workers.activity_worker as aw
+
+        monkeypatch.setattr(aw, "invoke_llm_json", lambda msgs, **k: ["only one"])
+        cands = [
+            {"activity": "First Activity Here", "cost": None, "source": ""},
+            {"activity": "Second Activity Here", "cost": None, "source": ""},
+        ]
+        out, called = aw.polish_activity_titles(cands)
+        assert called is True  # the model WAS invoked
+        assert [c["activity"] for c in out] == [
+            "First Activity Here",
+            "Second Activity Here",
+        ]
+
+    def test_junk_entry_falls_back_per_item(self, monkeypatch):
+        import backend.workers.activity_worker as aw
+
+        monkeypatch.setattr(
+            aw, "invoke_llm_json", lambda msgs, **k: ["", "Valid New Name"]
+        )
+        cands = [
+            {"activity": "First Activity Here", "cost": None, "source": ""},
+            {"activity": "Second Activity Here", "cost": None, "source": ""},
+        ]
+        out, called = aw.polish_activity_titles(cands)
+        assert called is True
+        assert out[0]["activity"] == "First Activity Here"  # junk ? original
+        assert out[1]["activity"] == "Valid New Name"
+
+    def test_worker_calls_polish_and_counts_llm(self, monkeypatch):
+        import backend.workers.activity_worker as aw
+
+        monkeypatch.setattr(
+            aw, "tavily_search", lambda q: "1. **Sunset Beach Walk**\n   u\n   nice"
+        )
+        monkeypatch.setattr(
+            aw, "invoke_llm_json", lambda msgs, **k: ["Sunset Beach Walk"]
+        )
+        out = aw.activity_worker(
+            {
+                "user_query": "beach trip",
+                "destination": "Goa",
+                "days": 2,
+                "interests": ["beaches"],
+                "budget_total": 1000,
+                "currency": "USD",
+                "llm_calls": 3,
+                "agent_log": [],
+            },
+            emit=lambda t, d: None,
+        )
+        assert out["llm_calls"] == 4  # polish call counted
+        acts = out["activity_items"]["days"][0]["activities"]
+        assert acts[0]["activity"] == "Sunset Beach Walk"
