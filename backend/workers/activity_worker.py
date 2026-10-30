@@ -15,9 +15,13 @@ using Tavily web search for real suggestions.
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Any
 
+from langchain_core.messages import HumanMessage, SystemMessage
+
+from backend.llm import invoke_llm_json
 from tools.tavily_tool import tavily_search
 
 from backend.prompts import sanitize
@@ -37,6 +41,56 @@ _FREE_RE = re.compile(
 )
 
 _TIME_RE = re.compile(r"\b([01]?\d|2[0-3]):([0-5]\d)\b")
+
+_POLISH_SYSTEM = """\
+You rewrite travel activity titles. You receive a JSON array of raw
+web-article titles. Return a JSON array of the SAME LENGTH where each
+entry is a concise activity name (2-7 words, natural title case) for
+the SAME activity in the SAME destination. Strip article noise: site
+names after "|", "Top 10", "Ultimate Guide", years, clickbait. Never
+invent activities, places, prices or facts not implied by the input.
+Return ONLY the JSON array."""
+
+
+def polish_activity_titles(
+    candidates: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], bool]:
+    """Rewrite article-title activities into plan-ready names (U1).
+
+    One batched LLM call. On any failure — no key, rate limit, junk
+    output — the originals are kept: they are honest, just noisy.
+    Returns ``(candidates, llm_called)``; ``llm_called`` is True when
+    the model was actually invoked (for ``llm_calls`` accounting).
+    """
+    if not candidates:
+        return candidates, False
+    titles = [str(c.get("activity") or "") for c in candidates]
+    try:
+        data = invoke_llm_json(
+            [
+                SystemMessage(content=_POLISH_SYSTEM),
+                HumanMessage(content=json.dumps(titles, ensure_ascii=False)),
+            ],
+            expect="array",
+        )
+    except Exception:
+        return candidates, False
+    if not isinstance(data, list):
+        return candidates, True
+    polished: list[dict[str, Any]] = []
+    for cand, new_title in zip(candidates, data):
+        name = str(new_title or "").strip()
+        # per-entry sanity: junk from the model keeps the original
+        if not (4 <= len(name) <= 80) or not re.search(r"[A-Za-z]", name):
+            polished.append(cand)
+            continue
+        item = dict(cand)
+        item["activity"] = name
+        polished.append(item)
+    # model returned the wrong length — trust the originals wholesale
+    if len(polished) != len(candidates):
+        return candidates, True
+    return polished, True
 
 
 def _parse_time(text: str, fallback_index: int) -> str:
@@ -209,6 +263,13 @@ def activity_worker(
         raise WorkerError(f"activity tool failed: {exc}") from exc
 
     candidates = parse_activity_snippets(raw)
+    candidates, polished = polish_activity_titles(candidates)
+    if polished and candidates:
+        emit(
+            "agent_thought",
+            f"Polished {len(candidates)} activity title(s) into "
+            "plan-ready names.",
+        )
     itinerary = build_days(candidates, days, interests)
 
     emit(
@@ -245,5 +306,5 @@ def activity_worker(
         "activity_items": itinerary,
         "current_agent": "activity_worker",
         "agent_log": log_event(state, "activity_worker", "tavily_search", "done"),
-        "llm_calls": state.get("llm_calls", 0),
+        "llm_calls": state.get("llm_calls", 0) + (1 if polished else 0),
     }
