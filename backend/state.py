@@ -46,6 +46,7 @@ class TripState(TypedDict, total=False):
     hotel_items: list[dict[str, Any]]
     activity_items: dict[str, Any]           # {"days": [...]} shape
     transport_items: list[dict[str, Any]]
+    weather_days: list[dict[str, Any]]   # daily forecast (U2, observational)
     itinerary_json: dict[str, Any]           # {"days": [{day, activities:[...]}], "total_cost": float}
     itinerary: str                           # final markdown rendering
 
@@ -64,8 +65,14 @@ class TripState(TypedDict, total=False):
     worker_attempts: int             # runs of current_worker (max = MAX_REPLAN + 1)
     last_gate_result: dict[str, Any] # full gate output, consumed by the replan node
 
+    # ---- conversational refinement (U5) ----
+    followup: bool                   # this invoke patches an existing trip
+    refine_target: str               # "" (full pipeline) | worker name to re-run
+    refine_instruction: str          # patched search instruction for the target
+
     # ---- grounding (step 1.12) ----
     destination_brief: str           # sourced facts from tools/knowledge_tool.py
+    visa_info: dict[str, Any] | None # grounded entry rules (U4) or None
 
     # ---- bookkeeping ----
     llm_calls: int
