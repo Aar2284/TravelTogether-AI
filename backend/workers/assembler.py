@@ -16,6 +16,7 @@ from __future__ import annotations
 from typing import Any
 
 from backend.workers.base import log_event
+from tools.booking_links import build_booking_links
 
 
 def _activity_day(item: dict[str, Any], fallback: int) -> int:
@@ -45,6 +46,12 @@ def assemble_itinerary(state: dict[str, Any]) -> dict[str, Any]:
     day_cards: list[dict[str, Any]] = [
         {"day": d, "summary": "", "activities": []} for d in range(1, days_count + 1)
     ]
+
+    # weather (U2): observational forecast rides along on each day card
+    weather = list(state.get("weather_days") or [])
+    for idx, card in enumerate(day_cards):
+        if idx < len(weather):
+            card["weather"] = weather[idx]
 
     # flights: outbound on day 1, return on last day when 2+ options
     for idx, flight in enumerate(flights):
@@ -157,9 +164,18 @@ def assemble_itinerary(state: dict[str, Any]) -> dict[str, Any]:
         "hotels": hotels,
         "transport": transport,
         "days": day_cards,
+        "weather": weather,
+        # Booking deep-links (U3): one-click pre-filled Google searches.
+        "booking_links": build_booking_links(
+            origin=str(state.get("origin") or ""),
+            destination=str(state.get("destination") or ""),
+            days=days_count,
+        ),
         # Grounded destination facts (step 1.12) — surfaced by the UI's
         # "Good to know" card instead of only inside the markdown answer.
         "good_to_know": str(state.get("destination_brief") or "").strip(),
+        # Visa / entry check (U4) — sourced card, absent when not found.
+        "visa": state.get("visa_info"),
         "totals": {
             "verified_cost": round(verified, 2),
             "unverified_items": unverified,
