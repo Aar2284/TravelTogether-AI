@@ -37,6 +37,7 @@ from backend.manager import (
     build_replan_instructions,
     delegate_and_gate,
     parse_request,
+    plan_refinement,
 )
 from backend.profile import save_trip
 from backend.state import TripState
@@ -64,7 +65,7 @@ NEXT_AFTER: dict[str, str] = {
     "flight_worker": "hotel_worker",
     "hotel_worker": "activity_worker",
     "activity_worker": "transport_worker",
-    "transport_worker": "assembler",
+    "transport_worker": "weather_worker",   # observational, not gated (U2)
 }
 
 # Replan hints per worker → key in the REPLAN_SYSTEM JSON output.
@@ -80,10 +81,90 @@ _REPLAN_HINT_KEY: dict[str, str] = {
 # Nodes
 # =====================================================================
 
+def _make_weather_node(weather_fn: Callable[..., dict[str, Any]], emit: EventEmit):
+    """Observational stage (U2): never gated, never fatal.
+
+    A failed forecast degrades to ``weather_days: []`` — the trip
+    must not break over weather.
+    """
+
+    def weather_node(state: dict[str, Any]) -> dict[str, Any]:
+        try:
+            update = dict(weather_fn(state, emit=emit) or {})
+        except Exception as exc:
+            emit(
+                "agent_retry",
+                f"Weather Worker failed — continuing without forecast: {exc}",
+            )
+            update = {}
+        update.setdefault("weather_days", [])
+        update.setdefault("current_agent", "weather_worker")
+        update.setdefault("llm_calls", state.get("llm_calls", 0))
+        return update
+
+    return weather_node
+
+
+def _refinement_update(state: dict[str, Any], emit: EventEmit) -> dict[str, Any]:
+    """Follow-up turn (U5): LLM patches the plan → targeted re-run.
+
+    Clears the target worker's picks (or all of them for "all"), resets
+    gate/attempt bookkeeping, and routes straight back into the graph.
+    Never raises — an LLM failure degrades to a full re-run with the
+    raw instruction.
+    """
+    instruction = str(state.get("user_query") or "").strip()
+    emit("agent_start", "Planner Manager is applying your follow-up…")
+
+    patch = plan_refinement(state, instruction, emit=emit)
+    target = str(patch.get("target") or "all")
+    target_worker = target if target != "all" else ""
+    refined = str(patch.get("instruction") or instruction)
+
+    chosen = dict(state.get("chosen_items") or {})
+    if target_worker:
+        for name, category, _ in WORKER_PIPELINE:
+            if name == target_worker:
+                chosen[category] = []
+    else:
+        chosen = {category: [] for _, category, _ in WORKER_PIPELINE}
+
+    update: dict[str, Any] = {
+        "followup": False,               # consumed this turn
+        "refine_target": target_worker,  # "" → full pipeline
+        "refine_instruction": refined,
+        "user_query": refined,           # workers search with this
+        "chosen_items": chosen,
+        "worker_attempts": 0,
+        "gate_decision": "",
+        "replan_count": 0,
+        "phase": "delegating",
+        "llm_calls": int(state.get("llm_calls") or 0) + (1 if patch else 0),
+    }
+    days = patch.get("days")
+    if isinstance(days, int) and days >= 1:
+        update["days"] = days
+    budget = patch.get("budget_total")
+    if isinstance(budget, (int, float)) and budget > 0:
+        update["budget_total"] = float(budget)
+        update["budget_remaining"] = float(budget)
+
+    emit(
+        "agent_thought",
+        f"Refinement target: {target_worker or 'full pipeline'} — "
+        f"{refined[:140]}",
+    )
+    return update
+
+
 def _make_manager_node(emit: EventEmit):
     """Parse the free-text request and seed the trip state."""
 
     def manager_node(state: dict[str, Any]) -> dict[str, Any]:
+        # Follow-up turn (U5): patch the existing plan and target one
+        # worker for a re-run instead of parsing a fresh trip.
+        if state.get("followup") and str(state.get("destination") or "").strip():
+            return _refinement_update(state, emit)
         plan = parse_request(state.get("user_query", ""), emit=emit)
         return {
             "origin": plan["origin"],
@@ -95,6 +176,7 @@ def _make_manager_node(emit: EventEmit):
             "transport_modes": plan["transport_modes"],
             "same_country": bool(plan.get("same_country")),
             "destination_brief": plan.get("destination_brief") or "",
+            "visa_info": plan.get("visa_info"),
             "budget_remaining": plan["budget_total"],
             "chosen_items": {
                 "flights": [],
@@ -255,8 +337,12 @@ def _make_worker_node(
         update["worker_attempts"] = attempts_out
         update["current_agent"] = worker_name
 
-        # Last stage settled → hand over to the assembler phase.
-        if decision in ("approved", "skip") and NEXT_AFTER[worker_name] == "assembler":
+        # Last stage settled → hand over to the assembly phase (weather
+        # runs inside that phase, before the assembler node).
+        if decision in ("approved", "skip") and NEXT_AFTER[worker_name] in (
+            "assembler",
+            "weather_worker",
+        ):
             update["phase"] = "assembling"
 
         return update
@@ -332,6 +418,8 @@ def _make_assembler_node(emit: EventEmit):
                 "phase": "failed",
                 "budget_approved": False,
                 "current_agent": "manager",
+                "refine_target": "",
+                "refine_instruction": "",
                 "agent_log": log_event(
                     state, "manager", "orchestration", "failed"
                 ),
@@ -340,6 +428,9 @@ def _make_assembler_node(emit: EventEmit):
         update = assemble_itinerary(state)
         update["phase"] = "done"
         update["budget_approved"] = True
+        # refinement turn is over — clear U5 routing fields
+        update["refine_target"] = ""
+        update["refine_instruction"] = ""
 
         # Remember the trip for future personalization (step 1.12)
         save_trip(state)
@@ -356,6 +447,15 @@ def route_after_gate(state: dict[str, Any]) -> str:
     """Decide the next node from the last gate decision."""
     decision = state.get("gate_decision") or ""
     worker = state.get("current_worker") or ""
+
+    # Targeted refinement (U5): once the patched worker settles, go
+    # straight to assembly — don't walk the rest of the pipeline.
+    if (
+        state.get("refine_target")
+        and state.get("refine_target") == worker
+        and decision in ("approved", "skip")
+    ):
+        return "assembler"
 
     if decision == "approved":
         return NEXT_AFTER.get(worker, "assembler")
@@ -376,7 +476,10 @@ def route_after_replan(state: dict[str, Any]) -> str:
 
 
 def route_after_manager(state: dict[str, Any]) -> str:
-    """Same-country trips skip the flight worker (ground transport only)."""
+    """Refinement target first (U5); else same-country skips flights."""
+    target = state.get("refine_target") or ""
+    if target in ("flight_worker", "hotel_worker", "activity_worker", "transport_worker"):
+        return target
     return "hotel_worker" if state.get("same_country") else "flight_worker"
 
 
@@ -403,6 +506,7 @@ def build_graph(
     """
     emit = emit or default_emit
 
+    production = worker_fns is None
     if worker_fns is None:
         from backend.workers.activity_worker import activity_worker
         from backend.workers.flight_worker import flight_worker
@@ -442,16 +546,47 @@ def build_graph(
     graph.add_node("replan", _make_replan_node(emit))
     graph.add_node("assembler", _make_assembler_node(emit))
 
+    # Weather stage (U2): observational, never gated, never fatal.
+    # Production gets the real worker; tests get a no-network stub
+    # (or their own via worker_fns["weather_worker"]).
+    if production:
+        from backend.workers.weather_worker import weather_worker
+
+        weather_fn = weather_worker
+    else:
+        weather_fn = worker_fns.get("weather_worker")
+
+        if weather_fn is None:
+            def weather_fn(  # noqa: F811 — test default, no network
+                state: dict[str, Any], emit: EventEmit | None = None
+            ) -> dict[str, Any]:
+                return {
+                    "weather_days": [],
+                    "llm_calls": state.get("llm_calls", 0),
+                }
+
+    graph.add_node("weather_worker", _make_weather_node(weather_fn, emit))
+
     # Static edges
     graph.add_edge(START, "manager")
-    # Same-country trips never see the flight worker (step 3C.2).
+    # Same-country trips never see the flight worker (step 3C.2);
+    # refinement targets (U5) may enter at any worker directly.
     graph.add_conditional_edges(
         "manager",
         route_after_manager,
-        {"flight_worker": "flight_worker", "hotel_worker": "hotel_worker"},
+        {
+            name: name
+            for name in (
+                "flight_worker",
+                "hotel_worker",
+                "activity_worker",
+                "transport_worker",
+            )
+        },
     )
     for worker_name, _, _ in WORKER_PIPELINE:
         graph.add_edge(worker_name, "budget_gate")
+    graph.add_edge("weather_worker", "assembler")
     graph.add_edge("assembler", END)
 
     # Conditional routing
@@ -462,6 +597,7 @@ def build_graph(
             "hotel_worker",
             "activity_worker",
             "transport_worker",
+            "weather_worker",
             "replan",
             "assembler",
         )
@@ -554,7 +690,14 @@ def _render_answer(result: dict[str, Any]) -> str:
     ]
 
     for card in itinerary.get("days", []):
-        lines.append(f"## Day {card.get('day')}")
+        head = f"## Day {card.get('day')}"
+        wx = card.get("weather") or {}
+        if wx.get("icon"):
+            bits = [str(wx.get("icon")), str(wx.get("label") or "")]
+            if wx.get("temp_max") is not None:
+                bits.append(f"{wx.get('temp_min')}–{wx.get('temp_max')}°")
+            head += " · " + " ".join(b for b in bits if b and b != "None")
+        lines.append(head)
         for act in card.get("activities", []):
             cost = act.get("cost")
             if cost is None:
@@ -669,25 +812,32 @@ checkpointer = _default_checkpointer()
 travel_graph = build_graph(checkpointer=checkpointer)
 
 
-def run_travel_agent(user_input: str, thread_id: str | None = None) -> dict[str, Any]:
+def run_travel_agent(
+    user_input: str,
+    thread_id: str | None = None,
+    followup: bool = False,
+) -> dict[str, Any]:
     """Synchronous entry point used by ``app.py`` (legacy contract).
 
     Runs the full graph for one user request and returns the same shape
     the old monolithic backend produced, plus ``itinerary_json``.
+    ``followup=True`` resumes the thread and patches the existing plan
+    (step U5) instead of starting a fresh trip.
     """
     if not thread_id:
         thread_id = f"user_{uuid.uuid4().hex}"
 
     config = {"configurable": {"thread_id": thread_id}}
 
-    result = travel_graph.invoke(
-        {
-            "messages": [HumanMessage(content=user_input)],
-            "user_query": user_input,
-            "llm_calls": 0,
-        },
-        config=config,
-    )
+    state: dict[str, Any] = {
+        "messages": [HumanMessage(content=user_input)],
+        "user_query": user_input,
+        "llm_calls": 0,
+    }
+    if followup:
+        state["followup"] = True
+
+    result = travel_graph.invoke(state, config=config)
 
     messages = list(result.get("messages") or [])
     last = messages[-1] if messages else None
