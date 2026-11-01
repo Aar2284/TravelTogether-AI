@@ -40,7 +40,12 @@ def _stub(calls, name, items_key, items):
     def fn(state, emit=None):
         calls.append(name)
         payload = items(state) if callable(items) else list(items)
-        return {items_key: payload, "current_agent": name, "llm_calls": 0}
+        # real workers preserve the running count — stubs must too
+        return {
+            items_key: payload,
+            "current_agent": name,
+            "llm_calls": state.get("llm_calls", 0),
+        }
     return fn
 
 
@@ -107,7 +112,7 @@ class TestPipelineConstants:
 
     def test_next_after_chain(self):
         assert NEXT_AFTER["activity_worker"] == "transport_worker"
-        assert NEXT_AFTER["transport_worker"] == "assembler"
+        assert NEXT_AFTER["transport_worker"] == "weather_worker"
         assert NEXT_AFTER["flight_worker"] == "hotel_worker"
         assert NEXT_AFTER["hotel_worker"] == "activity_worker"
 
@@ -126,9 +131,9 @@ class TestRouters:
     def test_manager_defaults_to_flight_when_unknown(self):
         assert route_after_manager({}) == "flight_worker"
 
-    def test_gate_approved_transport_goes_to_assembler(self):
+    def test_gate_approved_transport_goes_to_weather(self):
         state = {"gate_decision": "approved", "current_worker": "transport_worker"}
-        assert route_after_gate(state) == "assembler"
+        assert route_after_gate(state) == "weather_worker"
 
     def test_gate_recheck_transport_reruns_transport(self):
         state = {"gate_decision": "needs_recheck", "current_worker": "transport_worker"}
@@ -138,13 +143,41 @@ class TestRouters:
         state = {"gate_decision": "rejected", "current_worker": "transport_worker"}
         assert route_after_gate(state) == "replan"
 
-    def test_gate_skip_transport_goes_to_assembler(self):
+    def test_gate_skip_transport_goes_to_weather(self):
         state = {"gate_decision": "skip", "current_worker": "transport_worker"}
-        assert route_after_gate(state) == "assembler"
+        assert route_after_gate(state) == "weather_worker"
 
     def test_replan_returns_to_rejecting_worker(self):
         state = {"current_worker": "transport_worker"}
         assert route_after_replan(state) == "transport_worker"
+
+    def test_manager_routes_refinement_target_directly(self):
+        state = {"refine_target": "activity_worker", "same_country": False}
+        assert route_after_manager(state) == "activity_worker"
+
+    def test_gate_targeted_worker_goes_straight_to_assembler(self):
+        state = {
+            "gate_decision": "approved",
+            "current_worker": "hotel_worker",
+            "refine_target": "hotel_worker",
+        }
+        assert route_after_gate(state) == "assembler"
+
+    def test_gate_targeted_recheck_stays_on_worker(self):
+        state = {
+            "gate_decision": "needs_recheck",
+            "current_worker": "hotel_worker",
+            "refine_target": "hotel_worker",
+        }
+        assert route_after_gate(state) == "hotel_worker"
+
+    def test_gate_untargeted_chain_unchanged_by_refine_flag(self):
+        state = {
+            "gate_decision": "approved",
+            "current_worker": "transport_worker",
+            "refine_target": "",          # full pipeline run
+        }
+        assert route_after_gate(state) == "weather_worker"
 
 
 class TestFullRuns:
@@ -215,3 +248,105 @@ class TestFullRuns:
         assert calls.count("flight_worker") == 2  # rejected + retried
         assert result["phase"] == "done"
         assert result["itinerary_json"]["totals"]["within_budget"] is True
+
+
+class TestFollowupRefinement:
+    """U5: a follow-up turn patches the plan and re-runs one worker."""
+
+    def _invoke(self, graph, thread, **state_over):
+        base = {"user_query": "3 days Dhaka to Cox's Bazar", "llm_calls": 0}
+        base.update(state_over)
+        return graph.invoke(base, config={"configurable": {"thread_id": thread}})
+
+    def _graph(self, monkeypatch, calls):
+        from langgraph.checkpoint.memory import InMemorySaver
+
+        plan = _plan()
+        monkeypatch.setattr(g, "parse_request", lambda q, emit=None: dict(plan))
+        monkeypatch.setattr(g, "save_trip", lambda state: None)
+        monkeypatch.setattr(
+            g,
+            "plan_refinement",
+            lambda state, instr, emit=None: {
+                "target": "hotel_worker",
+                "instruction": (
+                    "hotels in Cox's Bazar for a 3 day trip, "
+                    "budget 500 USD — swap to a hostel"
+                ),
+            },
+        )
+        worker_fns = {
+            "flight_worker": _stub(calls, "flight_worker", "flight_items", _flight),
+            "hotel_worker": _stub(calls, "hotel_worker", "hotel_items", _hotel),
+            "activity_worker": _stub(
+                calls, "activity_worker", "activity_items", _activity
+            ),
+            "transport_worker": _stub(
+                calls, "transport_worker", "transport_items", _transport
+            ),
+        }
+        return build_graph(
+            worker_fns=worker_fns,
+            emit=lambda t, d: None,
+            checkpointer=InMemorySaver(),
+        )
+
+    def test_followup_reruns_only_target_worker(self, monkeypatch):
+        calls: list[str] = []
+        graph = self._graph(monkeypatch, calls)
+
+        self._invoke(graph, "fu_thread_1")            # turn 1: full pipeline
+        first = list(calls)
+        calls.clear()
+
+        result = self._invoke(
+            graph, "fu_thread_1", followup=True,
+            user_query="swap the hotel to a hostel",
+        )
+
+        assert first == [
+            "flight_worker", "hotel_worker", "activity_worker", "transport_worker",
+        ]
+        assert calls == ["hotel_worker"], "only the patched worker re-runs"
+        assert result["phase"] == "done"
+        assert result["itinerary_json"]["hotels"], "fresh stay after re-run"
+
+    def test_followup_clears_routing_fields_and_patches_query(self, monkeypatch):
+        calls: list[str] = []
+        graph = self._graph(monkeypatch, calls)
+        self._invoke(graph, "fu_thread_2")
+
+        result = self._invoke(
+            graph, "fu_thread_2", followup=True, user_query="swap to a hostel"
+        )
+
+        assert result["refine_target"] == ""
+        assert result["refine_instruction"] == ""
+        assert result["followup"] is False
+        # workers searched with the LLM-rewritten instruction
+        assert "hostel" in result["user_query"]
+
+    def test_followup_clears_only_target_category(self, monkeypatch):
+        calls: list[str] = []
+        graph = self._graph(monkeypatch, calls)
+        self._invoke(graph, "fu_thread_3")
+
+        result = self._invoke(
+            graph, "fu_thread_3", followup=True, user_query="swap hotel"
+        )
+
+        chosen = result["chosen_items"]
+        # target re-ran and produced fresh picks…
+        assert chosen["hotels"]
+        # …untouched categories survived from turn 1
+        assert chosen["flights"] and chosen["activities"] and chosen["transport"]
+
+    def test_followup_counts_exactly_one_patch_call(self, monkeypatch):
+        calls: list[str] = []
+        graph = self._graph(monkeypatch, calls)
+        self._invoke(graph, "fu_thread_4")
+        t2 = self._invoke(
+            graph, "fu_thread_4", followup=True, user_query="cheaper"
+        )
+        # per-turn counter: the refinement patch costs exactly 1 LLM call
+        assert t2["llm_calls"] == 1
