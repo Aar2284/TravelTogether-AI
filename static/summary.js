@@ -272,19 +272,51 @@ function renderItinerary(itin) {
         html += "</div>";
     }
 
+    // ---- booking deep-links (U3) ------------------------------------
+    const bl = itin.booking_links || {};
+    const blBtns = [];
+    if (bl.flights) {
+        blBtns.push(
+            '<a class="rc-booklink" href="' + escapeHtml(bl.flights) +
+            '" target="_blank" rel="noopener noreferrer">✈ Find flights</a>'
+        );
+    }
+    if (bl.hotels) {
+        blBtns.push(
+            '<a class="rc-booklink" href="' + escapeHtml(bl.hotels) +
+            '" target="_blank" rel="noopener noreferrer">🏨 Find hotels</a>'
+        );
+    }
+    if (blBtns.length) {
+        html += '<div class="rc-booklinks">' + blBtns.join("") + "</div>";
+    }
+
     // ---- day cards (native <details> = zero-JS interactivity) -----
     const days = itin.days || [];
     html += '<div class="rc-days">';
     days.forEach((card, i) => {
         const acts = card.activities || [];
         const open = i === 0 ? " open" : "";
+        const wx = card.weather || null;
+        const wxChip =
+            wx && wx.icon
+                ? '<span class="rc-wx" title="' +
+                  escapeHtml(String(wx.label || "")) +
+                  '">' +
+                  escapeHtml(String(wx.icon)) +
+                  (wx.temp_max != null
+                      ? " " + Math.round(Number(wx.temp_max)) + "°"
+                      : "") +
+                  "</span>"
+                : "";
         html +=
             '<details class="rc-day"' + open + ">" +
             '<summary><span class="rc-daynum">Day ' +
             (card.day != null ? card.day : i + 1) +
             '</span><span class="rc-daysum">' +
             escapeHtml(String(card.summary || acts.length + " items")) +
-            '</span><span class="rc-chev" aria-hidden="true"></span></summary>';
+            "</span>" + wxChip +
+            '<span class="rc-chev" aria-hidden="true"></span></summary>';
         if (acts.length) {
             html += '<div class="rc-acts">';
             acts.forEach((a) => {
@@ -311,6 +343,29 @@ function renderItinerary(itin) {
             '<div class="rc-note"><b>Good to know</b><p>' +
             escapeHtml(note).replace(/\n/g, "<br>") +
             "</p></div>";
+    }
+
+    // ---- visa / entry check (U4) — sourced card, only when grounded
+    const visa = itin.visa;
+    if (visa && visa.found) {
+        const srcLinks = (visa.sources || [])
+            .map(function (s) {
+                return (
+                    '<a href="' + escapeHtml(String(s.url || "#")) +
+                    '" target="_blank" rel="noopener noreferrer">' +
+                    escapeHtml(String(s.title || "source")) + "</a>"
+                );
+            })
+            .join(" · ");
+        html +=
+            '<div class="rc-note rc-visa"><b>Entry rules · ' +
+            escapeHtml(String(visa.origin_country || "")) + " → " +
+            escapeHtml(String(visa.destination_country || "")) + "</b><p>" +
+            escapeHtml(String(visa.summary || "")) + "</p>" +
+            (srcLinks
+                ? '<p class="rc-visa-src">Sources: ' + srcLinks + "</p>"
+                : "") +
+            "</div>";
     }
     return html;
 }
