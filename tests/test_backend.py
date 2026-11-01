@@ -195,3 +195,109 @@ class TestAssemblerEstimatedTotals:
         day1 = itinerary["days"][0]
         transport_lines = [a for a in day1["activities"] if a["kind"] == "transport"]
         assert transport_lines and transport_lines[0]["cost"] is None
+
+
+class TestAssemblerWeather:
+    """U2: the forecast rides along on each matching day card."""
+
+    def _state(self, weather):
+        return {
+            "days": 2,
+            "currency": "USD",
+            "budget_total": 1000,
+            "chosen_items": {"flights": [], "hotels": [], "activities": [],
+                             "transport": []},
+            "weather_days": weather,
+        }
+
+    def _wx(self, day):
+        return {"date": day, "icon": "☀️", "label": "Clear",
+                "temp_max": 22.0, "temp_min": 12.0}
+
+    def test_weather_attached_to_matching_day_cards(self):
+        from backend.workers.assembler import assemble_itinerary
+
+        w = [self._wx("2026-12-14"), self._wx("2026-12-15")]
+        out = assemble_itinerary(self._state(w))
+        itin = out["itinerary_json"]
+        assert itin["days"][0]["weather"]["icon"] == "☀️"
+        assert itin["days"][1]["weather"]["temp_max"] == 22.0
+        assert itin["weather"] == w
+
+    def test_missing_weather_leaves_cards_clean(self):
+        from backend.workers.assembler import assemble_itinerary
+
+        out = assemble_itinerary(self._state([]))
+        itin = out["itinerary_json"]
+        assert "weather" not in itin["days"][0]
+        assert itin["weather"] == []
+
+    def test_short_weather_list_only_covers_first_days(self):
+        from backend.workers.assembler import assemble_itinerary
+
+        out = assemble_itinerary(self._state([self._wx("2026-12-14")]))
+        itin = out["itinerary_json"]
+        assert "weather" in itin["days"][0]
+        assert "weather" not in itin["days"][1]
+
+
+class TestAssemblerBookingLinks:
+    """U3: the finished itinerary carries one-click Google searches."""
+
+    def _state(self, **over):
+        base = {
+            "origin": "DAC",
+            "destination": "Tokyo",
+            "days": 3,
+            "currency": "USD",
+            "budget_total": 1000,
+            "chosen_items": {"flights": [], "hotels": [], "activities": [],
+                             "transport": []},
+        }
+        base.update(over)
+        return base
+
+    def test_links_attached_to_itinerary(self):
+        from backend.workers.assembler import assemble_itinerary
+
+        out = assemble_itinerary(self._state())
+        links = out["itinerary_json"]["booking_links"]
+        assert links["flights"] and "google.com" in links["flights"]
+        assert links["hotels"] and "google.com" in links["hotels"]
+
+    def test_missing_destination_yields_none_links(self):
+        from backend.workers.assembler import assemble_itinerary
+
+        out = assemble_itinerary(self._state(destination=""))
+        links = out["itinerary_json"]["booking_links"]
+        assert links == {"flights": None, "hotels": None}
+
+
+class TestAssemblerVisa:
+    """U4: grounded entry rules ride along on the report."""
+
+    def _state(self, visa_info):
+        return {
+            "origin": "DAC",
+            "destination": "Tokyo",
+            "days": 3,
+            "currency": "USD",
+            "budget_total": 1000,
+            "chosen_items": {"flights": [], "hotels": [], "activities": [],
+                             "transport": []},
+            "visa_info": visa_info,
+        }
+
+    def test_visa_attached_when_present(self):
+        from backend.workers.assembler import assemble_itinerary
+
+        visa = {"found": True, "summary": "Visa required.",
+                "sources": [{"title": "T", "url": "https://e.com"}]}
+        out = assemble_itinerary(self._state(visa))
+        assert out["itinerary_json"]["visa"] == visa
+
+    def test_visa_none_stays_none(self):
+        from backend.workers.assembler import assemble_itinerary
+
+        out = assemble_itinerary(self._state(None))
+        assert out["itinerary_json"]["visa"] is None
