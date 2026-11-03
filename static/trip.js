@@ -30,6 +30,28 @@
 
     if (!data) return;
 
+    // ---- booking deep-links (U3) ------------------------------------
+    const linksEl = document.getElementById("reportBookLinks");
+    const links = data.booking_links || {};
+    if (linksEl) {
+        const esc = (s) =>
+            String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+        const btns = [];
+        if (links.flights) {
+            btns.push(
+                '<a class="booklink" href="' + esc(links.flights) +
+                '" target="_blank" rel="noopener noreferrer">✈ Find flights</a>'
+            );
+        }
+        if (links.hotels) {
+            btns.push(
+                '<a class="booklink" href="' + esc(links.hotels) +
+                '" target="_blank" rel="noopener noreferrer">🏨 Find hotels</a>'
+            );
+        }
+        linksEl.innerHTML = btns.join("");
+    }
+
     // ---- summary card + charts (3B.4) -------------------------------
     renderTripSummary(data);
     const charts = document.getElementById("reportCharts");
