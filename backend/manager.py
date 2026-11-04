@@ -34,12 +34,14 @@ from backend.llm import extract_json, invoke_llm, truncate
 from backend.profile import profile_lines
 from backend.prompts import (
     PLANNER_SYSTEM,
+    REFINE_SYSTEM,
     REPLAN_SYSTEM,
     sanitize,
 )
 from backend.workers.base import EventEmit, default_emit, log_event
 from backend.workers.budget_worker import gate
 from tools.knowledge_tool import destination_brief
+from tools.visa_tool import visa_check
 from tools.transport_tool import same_country
 
 
@@ -104,6 +106,73 @@ def _merge_plan(base: dict[str, Any], overlay: dict[str, Any]) -> dict[str, Any]
     return base
 
 
+_VALID_REFINE_TARGETS = (
+    "flight_worker",
+    "hotel_worker",
+    "activity_worker",
+    "transport_worker",
+    "all",
+)
+
+
+def plan_refinement(
+    state: dict[str, Any],
+    instruction: str,
+    emit: EventEmit | None = None,
+) -> dict[str, Any]:
+    """LLM patch for a follow-up turn (step U5).
+
+    Returns ``{target, instruction, days, budget_total}`` — target is
+    a worker name or ``"all"``. Any failure degrades to ``{}`` so the
+    caller can fall back to a full targeted re-run with the raw text.
+    Never raises; uses one LLM call on success.
+    """
+    emit = emit or default_emit
+    trip = (
+        f"Trip: {state.get('origin', '?')} → {state.get('destination', '?')}, "
+        f"{state.get('days', '?')} days, budget "
+        f"{state.get('budget_total', 0)} {state.get('currency', '')}. "
+        f"Interests: {', '.join(state.get('interests') or []) or 'n/a'}."
+    )
+    messages = [
+        SystemMessage(content=REFINE_SYSTEM),
+        HumanMessage(
+            f"{trip}\n\n"
+            f"Follow-up instruction: {sanitize(str(instruction or ''))}"
+        ),
+    ]
+    try:
+        response = invoke_llm(messages)
+        content = getattr(response, "content", "") or ""
+        if isinstance(content, list):
+            content = "".join(
+                part.get("text", "") if isinstance(part, dict) else str(part)
+                for part in content
+            )
+        parsed = extract_json(str(content))
+        if not isinstance(parsed, dict):
+            return {}
+    except Exception as exc:
+        emit("agent_error", f"Could not parse refinement: {exc}")
+        return {}
+
+    target = str(parsed.get("target") or "").strip()
+    if target not in _VALID_REFINE_TARGETS:
+        target = "all"
+    refined = str(parsed.get("instruction") or "").strip()
+    if not refined:
+        refined = sanitize(str(instruction or ""))
+
+    patch: dict[str, Any] = {"target": target, "instruction": refined}
+    days = parsed.get("days")
+    if isinstance(days, int) and not isinstance(days, bool) and days >= 1:
+        patch["days"] = days
+    budget = parsed.get("budget_total")
+    if isinstance(budget, (int, float)) and not isinstance(budget, bool) and budget > 0:
+        patch["budget_total"] = float(budget)
+    return patch
+
+
 def parse_request(
     user_query: str,
     emit: EventEmit | None = None,
@@ -165,6 +234,16 @@ def parse_request(
             plan = _merge_plan(plan, overlay)
             plan["llm_calls"] = 2
             plan["destination_brief"] = brief  # never clobbered by merge
+
+    # Visa / entry check (U4): grounded retrieval on the final
+    # origin/destination — found=False is honest "not found", never a
+    # guess. Never raises.
+    try:
+        plan["visa_info"] = visa_check(
+            plan.get("origin", ""), plan.get("destination", ""), emit=emit
+        )
+    except Exception:
+        plan["visa_info"] = None
 
     emit(
         "agent_thought",
