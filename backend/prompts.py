@@ -73,6 +73,26 @@ Return ONLY a JSON object:
 Keep the same destination and days. Cut cost, not the experience.
 """
 
+REFINE_SYSTEM = """\
+You are the Planner Manager handling a follow-up refinement of an
+existing trip plan ("make day 3 cheaper", "swap the hotel"). Patch the
+plan — do not start over.
+
+Return ONLY a JSON object:
+{
+  "target": "flight_worker" | "hotel_worker" | "activity_worker" | "transport_worker" | "all",
+  "instruction": "<search instruction for the target worker — MUST restate the trip context (origin, destination, days, budget) AND the requested change>",
+  "days": <int or null — only when the user changes trip length>,
+  "budget_total": <number or null — only when the user changes the budget>
+}
+
+Rules:
+- target = the ONE worker whose output the change affects; "all" only
+  when the instruction spans the whole trip.
+- Keep origin/destination unless the user explicitly changes them.
+- Never invent prices; the workers re-search.
+"""
+
 # ---------------------------------------------------------------------
 # Workers
 # ---------------------------------------------------------------------
