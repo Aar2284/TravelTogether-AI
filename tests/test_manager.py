@@ -11,6 +11,8 @@ Three areas from the implementation plan:
 
 from types import SimpleNamespace
 
+import pytest
+
 import backend.manager as manager
 from backend.manager import (
     _items_total_cost,
@@ -25,6 +27,22 @@ from backend.manager import (
     parse_request,
     run_manager,
 )
+
+
+@pytest.fixture(autouse=True)
+def _stub_visa(monkeypatch):
+    """U4: parse_request must never hit the network in tests."""
+    monkeypatch.setattr(
+        manager,
+        "visa_check",
+        lambda origin, destination, emit=None: {
+            "found": False,
+            "origin_country": "",
+            "destination_country": "",
+            "summary": "",
+            "sources": [],
+        },
+    )
 
 
 # ---------------------------------------------------------------- helpers
@@ -139,6 +157,87 @@ class TestParseRequest:
 
         second_human = llm.calls[1][1].content  # phase-2 human message
         assert "BRIEF-FACTS" in second_human
+
+    def test_visa_info_attached_with_final_route(self, monkeypatch):
+        llm = FakeLLM(['{"origin": "Dhaka", "destination": "Goa"}'])
+        monkeypatch.setattr(manager, "invoke_llm", llm)
+        monkeypatch.setattr(manager, "destination_brief",
+                            lambda *a, **k: "")
+        monkeypatch.setattr(manager, "profile_lines", lambda: "")
+        seen = {}
+
+        def _visa(origin, destination, emit=None):
+            seen["o"], seen["d"] = origin, destination
+            return {"found": False, "origin_country": "",
+                    "destination_country": "", "summary": "", "sources": []}
+
+        monkeypatch.setattr(manager, "visa_check", _visa)
+
+        plan = parse_request("go", emit=lambda *a: None)
+
+        assert plan["visa_info"]["found"] is False
+        assert seen["o"] == "Dhaka"
+        assert seen["d"] == "Goa"
+
+
+class TestPlanRefinement:
+    """U5: LLM patch for follow-up turns — target + instruction."""
+
+    def _state(self):
+        return {
+            "origin": "DAC",
+            "destination": "CXB",
+            "days": 3,
+            "budget_total": 500.0,
+            "currency": "USD",
+            "interests": ["food"],
+        }
+
+    def test_parses_valid_patch(self, monkeypatch):
+        llm = FakeLLM([
+            '{"target": "hotel_worker", '
+            '"instruction": "hotels in Cox\'s Bazar, budget hostels, '
+            '3 days, 500 USD", "days": null, "budget_total": null}'
+        ])
+        monkeypatch.setattr(manager, "invoke_llm", llm)
+
+        patch = manager.plan_refinement(self._state(), "swap the hotel")
+
+        assert patch["target"] == "hotel_worker"
+        assert "hostel" in patch["instruction"]
+        assert "days" not in patch and "budget_total" not in patch
+
+    def test_days_and_budget_changes_captured(self, monkeypatch):
+        llm = FakeLLM([
+            '{"target": "all", "instruction": "5 day trip, more budget", '
+            '"days": 5, "budget_total": 900}'
+        ])
+        monkeypatch.setattr(manager, "invoke_llm", llm)
+
+        patch = manager.plan_refinement(self._state(), "5 days instead")
+
+        assert patch["days"] == 5
+        assert patch["budget_total"] == 900.0
+
+    def test_invalid_target_degrades_to_all(self, monkeypatch):
+        llm = FakeLLM(['{"target": "kitchen_sink", "instruction": "x"}'])
+        monkeypatch.setattr(manager, "invoke_llm", llm)
+
+        patch = manager.plan_refinement(self._state(), "do everything")
+
+        assert patch["target"] == "all"
+
+    def test_llm_failure_returns_empty(self, monkeypatch):
+        monkeypatch.setattr(
+            manager, "invoke_llm",
+            lambda messages: (_ for _ in ()).throw(RuntimeError("429")),
+        )
+        assert manager.plan_refinement(self._state(), "cheaper") == {}
+
+    def test_garbage_json_returns_empty(self, monkeypatch):
+        llm = FakeLLM(["not json at all"])
+        monkeypatch.setattr(manager, "invoke_llm", llm)
+        assert manager.plan_refinement(self._state(), "cheaper") == {}
 
     def test_phase_two_omitted_keys_do_not_clobber_phase_one(self, monkeypatch):
         # phase-2 often returns only refinements (interests/rationale);
