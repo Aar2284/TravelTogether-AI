@@ -198,7 +198,10 @@ async def ws_trip(websocket: WebSocket):
             )
             continue
 
-        if not isinstance(data, dict) or data.get("type") != "start":
+        if not isinstance(data, dict) or data.get("type") not in (
+            "start",
+            "followup",
+        ):
             await websocket.send_json(
                 {"type": "error", "detail": "Expected {\"type\": \"start\", \"message\": ..., \"thread_id\": ...}."}
             )
@@ -218,9 +221,17 @@ async def ws_trip(websocket: WebSocket):
 
         thread_id = data.get("thread_id")
         thread_id = str(thread_id) if thread_id else None
+        is_followup = data.get("type") == "followup"
+        if is_followup and not thread_id:
+            await websocket.send_json(
+                {"type": "error", "detail": "A follow-up needs an existing thread_id."}
+            )
+            continue
 
         try:
-            async for event in stream_trip(message, thread_id=thread_id):
+            async for event in stream_trip(
+                message, thread_id=thread_id, followup=is_followup
+            ):
                 if event.get("type") == "done" and event.get("thread_id"):
                     TRIP_STORE[str(event["thread_id"])] = {
                         "itinerary": event.get("itinerary_json"),
