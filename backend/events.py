@@ -57,13 +57,15 @@ class EventBridge:
 async def stream_trip(
     message: str,
     thread_id: str | None = None,
+    followup: bool = False,
 ) -> AsyncIterator[dict[str, Any]]:
     """Run one trip on a worker thread and yield WS events in order.
 
     Sequence: live agent/budget/status events (as they happen) →
     ``message`` chunks of the short chat debrief → ``done`` (debrief in
     ``answer``, full report in ``report``). Any failure yields ``error``
-    instead of ``done``.
+    instead of ``done``. ``followup=True`` (step U5) resumes the thread
+    through the checkpointer and patches the existing plan.
     """
     thread_id = thread_id or f"user_{uuid.uuid4().hex}"
     bridge = EventBridge()
@@ -75,6 +77,8 @@ async def stream_trip(
         "user_query": message,
         "llm_calls": 0,
     }
+    if followup:
+        state["followup"] = True
     config = {"configurable": {"thread_id": thread_id}}
 
     task = asyncio.create_task(asyncio.to_thread(graph.invoke, state, config))
