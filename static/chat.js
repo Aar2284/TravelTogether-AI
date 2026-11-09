@@ -26,6 +26,7 @@ const state = {
     wsPromise: null,
     running: false,
     threadId: null,
+    tripDone: false,    // a finished trip → next sends are follow-ups (U5)
     lastMessage: "",
     bubble: null,      // AI bubble element for the current trip
     buffer: "",        // full answer (authoritative once done arrives)
@@ -464,9 +465,12 @@ function ensureWS() {
 
 async function sendStart(message) {
     const ws = await ensureWS();
+    // After a finished trip, refinements re-enter the same thread (U5).
+    const type =
+        state.tripDone && state.threadId ? "followup" : "start";
     ws.send(
         JSON.stringify({
-            type: "start",
+            type: type,
             message: message,
             thread_id: state.threadId || null,
         })
@@ -553,6 +557,12 @@ function finishTrip(ev) {
     }
 
     setRunning(false);
+    state.tripDone = true;
+    const input = document.getElementById("chatInput");
+    if (input) {
+        input.placeholder =
+            "Refine this trip — e.g. “make day 3 cheaper”, “swap the hotel”…";
+    }
     document.dispatchEvent(
         new CustomEvent("trip:done", { detail: ev })
     );
@@ -673,6 +683,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 const itin = JSON.parse(stash);
                 renderTripSummary(itin);
                 renderReport(itin, null);
+                state.tripDone = true;  // restored a finished trip → U5 follow-ups
             } else {
                 const answer = localStorage.getItem(ANSWER_PREFIX + state.threadId);
                 if (answer) renderReport(null, answer);
