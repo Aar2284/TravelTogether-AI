@@ -70,10 +70,17 @@ def _fake_result() -> dict:
 class _FakeGraph:
     """Emits the live events a real run would, then returns a result."""
 
+    instances: list = []  # every built graph, for asserting invoke inputs
+
     def __init__(self, emit):
         self._emit = emit or (lambda t, d: None)
+        self.last_state = None
+        self.last_config = None
+        _FakeGraph.instances.append(self)
 
     def invoke(self, state, config=None):
+        self.last_state = state
+        self.last_config = config
         self._emit("agent_start", "Planner Manager is understanding your request…")
         self._emit("agent_thought", "Parsed trip: DAC → CXB, 3 day(s)")
         self._emit("budget_update", "✅ hotels approved — within budget")
@@ -89,6 +96,7 @@ def fake_graph(monkeypatch):
         return _FakeGraph(emit)
 
     monkeypatch.setattr(events_mod, "build_graph", _build)
+    _FakeGraph.instances.clear()
     return _build
 
 
@@ -244,3 +252,63 @@ class TestGraphFailure:
         assert events[-1]["type"] == "error"
         assert "worker exploded" in events[-1]["detail"]
         assert not any(e["type"] == "done" for e in events)
+
+
+class TestFollowupProtocol:
+    """U5: post-done follow-ups re-enter the graph on the same thread."""
+
+    def test_followup_requires_thread_id(self, client, fake_graph):
+        with client.websocket_connect("/ws/trip") as ws:
+            ws.send_json({"type": "followup", "message": "make it cheaper"})
+            msg = ws.receive_json()
+        assert msg["type"] == "error"
+        assert "thread_id" in msg["detail"]
+
+    def test_followup_runs_with_thread_id(self, client, fake_graph):
+        with client.websocket_connect("/ws/trip") as ws:
+            ws.send_json(
+                {
+                    "type": "followup",
+                    "message": "swap the hotel",
+                    "thread_id": "ws_fu_1",
+                }
+            )
+            events = _drain(ws)
+
+        assert events[-1]["type"] == "done"
+        assert events[-1]["thread_id"] == "ws_fu_1"
+        assert _FakeGraph.instances[-1].last_state["followup"] is True
+        assert _FakeGraph.instances[-1].last_state["user_query"] == "swap the hotel"
+        cfg = _FakeGraph.instances[-1].last_config
+        assert cfg["configurable"]["thread_id"] == "ws_fu_1"
+
+    def test_start_then_followup_on_one_socket(self, client, fake_graph):
+        with client.websocket_connect("/ws/trip") as ws:
+            ws.send_json({"type": "start", "message": "3 days Dhaka to Cox's Bazar"})
+            first = _drain(ws)
+            ws.send_json(
+                {
+                    "type": "followup",
+                    "message": "make day 2 cheaper",
+                    "thread_id": first[-1]["thread_id"],
+                }
+            )
+            second = _drain(ws)
+
+        assert first[-1]["type"] == "done"
+        assert second[-1]["type"] == "done"
+        # turn 1 ran fresh, turn 2 arrived flagged as a follow-up
+        assert "followup" not in _FakeGraph.instances[0].last_state
+        assert _FakeGraph.instances[1].last_state["followup"] is True
+        # same thread both turns → checkpointer resumes the trip
+        assert (
+            _FakeGraph.instances[0].last_config["configurable"]["thread_id"]
+            == _FakeGraph.instances[1].last_config["configurable"]["thread_id"]
+        )
+
+    def test_unknown_type_still_rejected(self, client, fake_graph):
+        with client.websocket_connect("/ws/trip") as ws:
+            ws.send_json({"type": "followup_v2", "message": "x"})
+            msg = ws.receive_json()
+        assert msg["type"] == "error"
+        assert "start" in msg["detail"]
