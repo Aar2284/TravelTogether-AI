@@ -1,6 +1,6 @@
 {
   "query": "5 days in Tokyo from Dhaka, budget 3000 USD, temples and street food",
-  "answer": "# Your trip: DAC → TYO\n\n**5 days** · budget 3000.0 USD · interests: temples, streetfood\n\n## Day 1\n- — ✈ Biman Bangladesh Airlines BG376 (Zia International → Narita International Airport) — price unverified\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n- 09:00 Tokyo Itinerary: 5 Days in Tokyo – Wild Junket — price unverified\n- 11:00 25+ Best Things to Do in Tokyo 2026: Free & Paid Activities by Area | JapanTripCost.com — price unverified\n- — 🚕 Local transfers around TYO — price unverified\n\n## Day 2\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n- 09:00 Tokyo Itinerary 5 Days Budget: How to Explore Tokyo Cheaply in 2026 | ItiMaker Travel Blog — price unverified\n\n## Day 3\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n- 09:00 Tokyo Itinerary: The Ultimate 5 — price unverified\n\n## Day 4\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n- 09:00 25 Best Things to Do in Tokyo 2026: Top Picks + Hidden Spots — price unverified\n\n## Day 5\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n\n## Good to know\nOverview & practical facts:\nTokyo can be broadly divided into the \"23 special wards\", \"Tama region\" and \"Islands\". This article is about the 23 special wards of Tokyo, which corresponds to what many think of as the \"city of Tokyo\". For information on Tokyo as a prefecture, Tama region and Islands, see Tokyo Metropolis.\n\nThe cost of living in Tokyo is not as astronomical as it once was. Deflation and market pressures have helped to make costs in Tokyo comparable to most other large cities in the developed world. Visitors from San Francisco, Los Angeles, New York, Chicago, London, Paris, Sydney, Toronto and Dublin will not find it any more expensive than back home. Rent will be significantly cheaper than big Western cities like NYC, London, San Francisco, and Los Angeles. Travelers should…\n\n**Verified total:** 636.0 USD / budget 3000.0 USD\n_⚠ 7 item(s) price unverified_\n✅ Within budget",
+  "answer": "# Your trip: DAC → TYO\n\n**5 days** · budget 3000.0 USD · interests: temples, streetfood\n\n## Day 1\n- — ✈ Biman Bangladesh Airlines BG376 (Zia International → Narita International Airport) — price unverified\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n- 09:00 Tokyo 5-Day Ultimate Itinerary — price unverified\n- 11:00 Best Things to Do in Tokyo — price unverified\n- — 🚕 Local transfers around TYO — price unverified\n\n## Day 2\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n- 09:00 Budget 5-Day Tokyo Itinerary — price unverified\n\n## Day 3\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n- 09:00 Ultimate 5-Day Tokyo Itinerary — price unverified\n\n## Day 4\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n- 09:00 5-Day Tokyo Itinerary — price unverified\n\n## Day 5\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n\n## Good to know\nOverview & practical facts:\nTokyo can be broadly divided into the \"23 special wards\", \"Tama region\" and \"Islands\". This article is about the 23 special wards of Tokyo, which corresponds to what many think of as the \"city of Tokyo\". For information on Tokyo as a prefecture, Tama region and Islands, see Tokyo Metropolis.\n\nTokyo Subway Ticket (2026 prices): 24-hr (¥1000), 48-hr (¥1500), and 72-hr (¥2000) passes, half price for children, are available along with other combos. The Tokunai Pass (Tokyo Metropolitan District Pass, 都区内パス) is a one-day pass good for travel on JR lines anywhere in the 23 wards of Tokyo (including the entire Yamanote Line and many stations surrounding it). In 2026, it costs ¥870 (¥430 for child 6-11), making it economical if you plan to make five or more train hops…\n\n**Verified total:** 636.0 USD / budget 3000.0 USD\n_⚠ 7 item(s) price unverified_\n✅ Within budget",
   "itinerary": {
     "trip": {
       "origin": "DAC",
@@ -66,7 +66,7 @@
           },
           {
             "time": "09:00",
-            "activity": "Tokyo Itinerary: 5 Days in Tokyo – Wild Junket",
+            "activity": "Tokyo 5-Day Ultimate Itinerary",
             "cost": null,
             "currency": "USD",
             "kind": "activity",
@@ -74,7 +74,7 @@
           },
           {
             "time": "11:00",
-            "activity": "25+ Best Things to Do in Tokyo 2026: Free & Paid Activities by Area | JapanTripCost.com",
+            "activity": "Best Things to Do in Tokyo",
             "cost": null,
             "currency": "USD",
             "kind": "activity",
@@ -104,7 +104,7 @@
           },
           {
             "time": "09:00",
-            "activity": "Tokyo Itinerary 5 Days Budget: How to Explore Tokyo Cheaply in 2026 | ItiMaker Travel Blog",
+            "activity": "Budget 5-Day Tokyo Itinerary",
             "cost": null,
             "currency": "USD",
             "kind": "activity",
@@ -125,7 +125,7 @@
           },
           {
             "time": "09:00",
-            "activity": "Tokyo Itinerary: The Ultimate 5",
+            "activity": "Ultimate 5-Day Tokyo Itinerary",
             "cost": null,
             "currency": "USD",
             "kind": "activity",
@@ -146,7 +146,7 @@
           },
           {
             "time": "09:00",
-            "activity": "25 Best Things to Do in Tokyo 2026: Top Picks + Hidden Spots",
+            "activity": "5-Day Tokyo Itinerary",
             "cost": null,
             "currency": "USD",
             "kind": "activity",
@@ -168,7 +168,7 @@
         ]
       }
     ],
-    "good_to_know": "Overview & practical facts:\nTokyo can be broadly divided into the \"23 special wards\", \"Tama region\" and \"Islands\". This article is about the 23 special wards of Tokyo, which corresponds to what many think of as the \"city of Tokyo\". For information on Tokyo as a prefecture, Tama region and Islands, see Tokyo Metropolis.\n\nThe cost of living in Tokyo is not as astronomical as it once was. Deflation and market pressures have helped to make costs in Tokyo comparable to most other large cities in the developed world. Visitors from San Francisco, Los Angeles, New York, Chicago, London, Paris, Sydney, Toronto and Dublin will not find it any more expensive than back home. Rent will be significantly cheaper than big Western cities like NYC, London, San Francisco, and Los Angeles. Travelers should budget a similar amount of money for their stay in Tokyo as they would for any other great city in Europe, North America or Australia. Locals will know the bargains, but experienced cheapskates from anywhere in the world can get by with a little ingenuity. Tokyo is one of the most popular places to live in Japan. Rent for a single's apartment could range from US$500 to US$1,000 a month. Tokyo is so overwhelmingly crowded that many people live in apartments no bigger than 16 square meters (175 square feet). That being said, with excellent transportation throughout Tokyo and its outskirts, living five minutes further away from central Tokyo could mean hundreds of dollars less for living expenses each month or allow for larger housing. Many parts of Chiba, Saitama, Kanagawa, or even Ibaraki prefectures may allow the feeling of \"living in Tokyo\". Still, nothing compares to Tokyo itself in regards to waking up and stepping outside instantly into metropolitan life.\n(source: Wikivoyage)\n\nCurrent entry & season info (web search):\n1. **VISA | Ministry of Foreign Affairs of Japan**\n   https://www.mofa.go.jp/j_info/visit/visa/index.html\n   (\\Note) A visa is one of the requirements for entering Japan as defined by the \"Immigration Control and Refugee Recognition Act\", and it does not guarantee to enter Japan. Visas are issued at the Embassy, Consulate-General, Consular Office of Japan abroad. They cannot be obtained when you arrive in...\n\n2. **Entry requirements - Japan travel advice - GOV.UK**\n   https://www.gov.uk/foreign-travel-advice/japan/entry-requirements\n   If you’re visiting Japan, your passport must be valid for the length of your stay. No additional period of validity is required. You need a blank page for your visa stamp.\n\nCheck with your travel provider that your passport and other travel documents meet requirements. Renew your passport if you...\n\n1. **Weather in Tokyo, Japan**\n   https://www.weatherapi.com/\n   {\"location\": {\"name\": \"Tokyo\", \"region\": \"Tokyo\", \"country\": \"Japan\", \"localtime\": \"2026-11-27 04:05\"}, \"current\": {\"last_updated\": \"2026-11-27 04:00\", \"temp_c\": 9.1, \"temp_f\": 48.3, \"feelslike_c\": 7.0, \"feelslike_f\": 44.6, \"humidity\": 66, \"wind_kph\":…",
+    "good_to_know": "Overview & practical facts:\nTokyo can be broadly divided into the \"23 special wards\", \"Tama region\" and \"Islands\". This article is about the 23 special wards of Tokyo, which corresponds to what many think of as the \"city of Tokyo\". For information on Tokyo as a prefecture, Tama region and Islands, see Tokyo Metropolis.\n\nTokyo Subway Ticket (2026 prices): 24-hr (¥1000), 48-hr (¥1500), and 72-hr (¥2000) passes, half price for children, are available along with other combos. The Tokunai Pass (Tokyo Metropolitan District Pass, 都区内パス) is a one-day pass good for travel on JR lines anywhere in the 23 wards of Tokyo (including the entire Yamanote Line and many stations surrounding it). In 2026, it costs ¥870 (¥430 for child 6-11), making it economical if you plan to make five or more train hops in one day. The Tokyo 1-Day Ticket (東京フリーきっぷ) allows you to hop on and off the Tokyo subways and buses. It covers all JR, subway and city bus lines within the 23 wards. Adult ¥1,720, child 6-11 ¥860, as of 2026. Ait covers a number of areas that are not served by JR, such as Roppongi and Odaiba. The NONBIRI Holiday Suica Pass (休日おでかけパス) covers the entire JR network in the Tokyo metropolitan area, including Chiba, Kanagawa, Saitama and west Tokyo. It costs ¥2,850 for one day (¥1,420 for child 6-11), as of 2026. But you will barely ever hit such high daily costs when travelling on Tokyo's public transport — you will want to spend your time sightseeing and shopping, not sitting in the train.\n\nKitchenware The district for this is Kappabashi Street near Asakusa, also known as “Kitchen Town.” The street is lined with stores selling all kinds of kitchen wares — this is where the restaurants of Tokyo get their supplies. It's also a great place to find cheap Japanese ceramics, not to mention plastic food!\n(source: Wikivoyage)\n\nCurrent entry & season info (web search):\n1. **Bureau of Consular Affairs, Ministry of Foreign Affairs, Republic of China(Taiwan)-Visa-Exempt Entry**\n   https://www.boca.gov.tw/cp-149-4486-7785a-2.html\n   | Requirements | 1. A passport with remaining validity of at least six months as of the date of entry     Visa-exempt entry only applies to foreign visitors holding formal passports (i.e., ordinary, official/service and diplomatic passports). Those holding emergency, temporary, or other informal...\n\n2. **Visa Information For Foreigners / Republic of Türkiye Ministry of Foreign Affairs**\n   https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa\n   Slovakia: Ordinary passport holders are exempt from visa for their travels to Türkiye with touristic purposes up to 90 days within 180 days, starting from the first entry date. Official passport holders are exempt from visa for their travels up to 90 days within 180 days, starting from the first...\n\n3. **Visitor Visa**\n   https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html/visa\n   a paper Form I-94, Arrival/Departure Record. Learn more about admissions and entry…",
     "totals": {
       "verified_cost": 636.0,
       "unverified_items": 7,
@@ -179,6 +179,6 @@
       "currency": "USD"
     }
   },
-  "llm_calls": 2,
+  "llm_calls": 3,
   "source": "live"
 }
