@@ -1,6 +1,6 @@
 {
   "query": "3 days in Bangkok from Dhaka, budget 1200 USD, markets and street food",
-  "answer": "# Your trip: DAC → BKK\n\n**3 days** · budget 1200.0 USD · interests: markets, streetfood\n\n## Day 1\n- — ✈ Thai Airways TG340 (Zia International → Suvarnabhumi International) — price unverified\n- — ✈ Air Canada AC7423 (Zia International → Suvarnabhumi International) — price unverified\n- — ✈ K-Mile Air 8K714 (Zia International → Suvarnabhumi International) — price unverified\n- — ✈ Thai Airways TG322 (Zia International → Suvarnabhumi International) — price unverified\n- — 🏨 Baron Residence Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Things to Do in Bangkok: A First — price unverified\n- 11:00 Best Bangkok Food Markets 2026: Where to Eat — price unverified\n- 14:00 10 Top Bangkok Street Food Spots to Try in 2026 — price unverified\n- — 🚕 Local transfers around BKK — price unverified\n\n## Day 2\n- — 🏨 Baron Residence Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Best Budget Travel in Bangkok: How to Do it Right in 2026 — price unverified\n\n## Day 3\n- — ✈ Bangkok Airways PG4824 (Zia International → Suvarnabhumi International) — price unverified\n- — 🏨 Baron Residence Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Bangkok Itinerary: 3 Perfect Days — What to Do & What to Skip (2026) — price unverified\n\n## Good to know\nOverview & practical facts:\n\"BKK\" redirects here. See Budapest#By metro for the transit agency. Suvarnabhumi Airport (สุวรรณภูมิ, BKK IATA) is Bangkok's primary airport and the busiest in Thailand. 39 km (19 mi) to the east of Bangkok, space-age Suvarnabhumi Airport started operations in 2006 and is used by almost all airlines. Some budget airlines (Nok Air, Scoot) use only Don Mueang Airport, however others (AirAsia, Thai Lion Air) use both, so be sure to leave enough transit time if flying into one airport and leaving from the other.\n\nWait Suvarnabhumi offers facilities you would expect from a major international airport. There are a transit hotel, ATMs, money exchange, restaurants, tax-free shops, an observation lounge and even a \"redemption booth\", very reassuring for karmically…\n\n**Verified total:** 30.0 USD / budget 1200.0 USD\n_⚠ 11 item(s) price unverified_\n✅ Within budget",
+  "answer": "# Your trip: DAC → BKK\n\n**3 days** · budget 1200.0 USD · interests: markets, streetfood\n\n## Day 1\n- — ✈ Thai Airways TG340 (Zia International → Suvarnabhumi International) — price unverified\n- — ✈ Air Canada AC7423 (Zia International → Suvarnabhumi International) — price unverified\n- — ✈ K-Mile Air 8K714 (Zia International → Suvarnabhumi International) — price unverified\n- — ✈ Thai Airways TG322 (Zia International → Suvarnabhumi International) — price unverified\n- — 🏨 Baron Residence Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Bangkok Street Food Tour — price unverified\n- 11:00 Bangkok Food Market Tour — price unverified\n- 14:00 Bangkok Must‑Do Experiences — price unverified\n- — 🚕 Local transfers around BKK — price unverified\n\n## Day 2\n- — 🏨 Baron Residence Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Three‑Day Bangkok Itinerary — price unverified\n\n## Day 3\n- — ✈ Bangkok Airways PG4824 (Zia International → Suvarnabhumi International) — price unverified\n- — 🏨 Baron Residence Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Bangkok 3‑Day Travel Plan — price unverified\n\n## Good to know\nOverview & practical facts:\n\"BKK\" redirects here. See Budapest#By metro for the transit agency. Suvarnabhumi Airport (สุวรรณภูมิ, BKK IATA) is Bangkok's primary airport and the busiest in Thailand. 39 km (19 mi) to the east of Bangkok, space-age Suvarnabhumi Airport started operations in 2006 and is used by almost all airlines. Some budget airlines (Nok Air, Scoot) use only Don Mueang Airport, however others (AirAsia, Thai Lion Air) use both, so be sure to leave enough transit time if flying into one airport and leaving from the other.\n\nWait Suvarnabhumi offers facilities you would expect from a major international airport. There are a transit hotel, ATMs, money exchange, restaurants, tax-free shops, an observation lounge and even a \"redemption booth\", very reassuring for karmically…\n\n**Verified total:** 30.0 USD / budget 1200.0 USD\n_⚠ 11 item(s) price unverified_\n✅ Within budget",
   "itinerary": {
     "trip": {
       "origin": "DAC",
@@ -51,7 +51,7 @@
         "description": "Thai Airways TG322 (Zia International → Suvarnabhumi International)",
         "cost": null,
         "currency": null,
-        "status": "active",
+        "status": "scheduled",
         "scheduled": ""
       }
     ],
@@ -119,7 +119,7 @@
           },
           {
             "time": "09:00",
-            "activity": "Things to Do in Bangkok: A First",
+            "activity": "Bangkok Street Food Tour",
             "cost": null,
             "currency": "USD",
             "kind": "activity",
@@ -127,7 +127,7 @@
           },
           {
             "time": "11:00",
-            "activity": "Best Bangkok Food Markets 2026: Where to Eat",
+            "activity": "Bangkok Food Market Tour",
             "cost": null,
             "currency": "USD",
             "kind": "activity",
@@ -135,7 +135,7 @@
           },
           {
             "time": "14:00",
-            "activity": "10 Top Bangkok Street Food Spots to Try in 2026",
+            "activity": "Bangkok Must‑Do Experiences",
             "cost": null,
             "currency": "USD",
             "kind": "activity",
@@ -165,11 +165,11 @@
           },
           {
             "time": "09:00",
-            "activity": "Best Budget Travel in Bangkok: How to Do it Right in 2026",
+            "activity": "Three‑Day Bangkok Itinerary",
             "cost": null,
             "currency": "USD",
             "kind": "activity",
-            "interest_tag": "markets"
+            "interest_tag": null
           }
         ]
       },
@@ -193,7 +193,7 @@
           },
           {
             "time": "09:00",
-            "activity": "Bangkok Itinerary: 3 Perfect Days — What to Do & What to Skip (2026)",
+            "activity": "Bangkok 3‑Day Travel Plan",
             "cost": null,
             "currency": "USD",
             "kind": "activity",
@@ -213,6 +213,6 @@
       "currency": "USD"
     }
   },
-  "llm_calls": 2,
+  "llm_calls": 3,
   "source": "live"
 }
