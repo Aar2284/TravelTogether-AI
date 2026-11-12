@@ -1,6 +1,6 @@
 {
   "query": "4 days in Colombo from Dhaka, budget 1500 USD, beaches and nightlife",
-  "answer": "# Your trip: DAC → CMB\n\n**4 days** · budget 1500.0 USD · interests: beaches, nightlife\n\n## Day 1\n- — ✈ FitsAir 8D932 (Zia International → Bandaranaike International) — price unverified\n- — ✈ fitsair X1458 (Zia International → Bandaranaike International) — price unverified\n- — ✈ SriLankan Airlines UL190 (Zia International → Bandaranaike International) — price unverified\n- — ✈ Ethiopian Airlines ET4256 (Zia International → Bandaranaike International) — price unverified\n- — 🏨 The Empyrean Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Top 5 Colombo Beaches That Every Traveler Must Visit — price unverified\n- 11:00 Top 10 Night Clubs in Colombo (2026) — price unverified\n- 14:00 Sri Lanka Nightlife: Best Bars, Beaches and Parties 2026 — price unverified\n- — 🚕 Local transfers around CMB — price unverified\n\n## Day 2\n- — 🏨 The Empyrean Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Things to do in Colombo| BudgetAir.co.uk — price unverified\n\n## Day 3\n- — 🏨 The Empyrean Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Les 5 plages de Colombo que chaque voyageur doit visiter — price unverified\n\n## Day 4\n- — ✈ fitsair A15182 (Zia International → Bandaranaike International) — price unverified\n- — 🏨 The Empyrean Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n\n## Good to know\nOverview & practical facts:\nNegombo is a quiet town in the western coastal area of Sri Lanka, with a tourist strip to the north on Jetwing Beach. Its key attraction is its proximity to the international airport. Formerly the haunt of budget travellers, rising hotel rates and luxury resorts haven't really increased its attractiveness.\n\nA trishaw will cost Rs 2,500—3,000 from/to Colombo and Rs 500–600 from/to Negombo, best to book with Pickme or Uber. Besides, most hotels can arrange pricey pickups. 1 Katunayake (aka 18th Mile Post) at the western main road has many north- and southbound buses and the railway. It's a 30-min walk there. A train (3rd class) via 2 Katunayake South station is Rs 80 from/to Colombo and Rs 50 from/to Negombo. It's a 15-min walk to the local 3 Katunayake Bus…\n\n**Verified total:** 189.0 USD / budget 1500.0 USD\n_⚠ 11 item(s) price unverified_\n✅ Within budget",
+  "answer": "# Your trip: DAC → CMB\n\n**4 days** · budget 1500.0 USD · interests: beaches, nightlife\n\n## Day 1\n- — ✈ FitsAir 8D932 (Zia International → Bandaranaike International) — price unverified\n- — ✈ fitsair X1458 (Zia International → Bandaranaike International) — price unverified\n- — ✈ SriLankan Airlines UL190 (Zia International → Bandaranaike International) — price unverified\n- — ✈ Ethiopian Airlines ET4256 (Zia International → Bandaranaike International) — price unverified\n- — 🏨 The Empyrean Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Colombo Beach Tour — price unverified\n- 11:00 Nightclubs in Colombo — price unverified\n- 14:00 Sri Lanka Nightlife Experience — price unverified\n- — 🚕 Local transfers around CMB — price unverified\n\n## Day 2\n- — 🏨 The Empyrean Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Things to Do in Colombo — price unverified\n\n## Day 3\n- — 🏨 The Empyrean Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Colombo Beach Tour — price unverified\n\n## Day 4\n- — ✈ fitsair A15182 (Zia International → Bandaranaike International) — price unverified\n- — 🏨 The Empyrean Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n\n## Good to know\nOverview & practical facts:\nNegombo is a quiet town in the western coastal area of Sri Lanka, with a tourist strip to the north on Jetwing Beach. Its key attraction is its proximity to the international airport. Formerly the haunt of budget travellers, rising hotel rates and luxury resorts haven't really increased its attractiveness.\n\nA trishaw will cost Rs 2,500—3,000 from/to Colombo and Rs 500–600 from/to Negombo, best to book with Pickme or Uber. Besides, most hotels can arrange pricey pickups. 1 Katunayake (aka 18th Mile Post) at the western main road has many north- and southbound buses and the railway. It's a 30-min walk there. A train (3rd class) via 2 Katunayake South station is Rs 80 from/to Colombo and Rs 50 from/to Negombo. It's a 15-min walk to the local 3 Katunayake Bus…\n\n**Verified total:** 189.0 USD / budget 1500.0 USD\n_⚠ 11 item(s) price unverified_\n✅ Within budget",
   "itinerary": {
     "trip": {
       "origin": "DAC",
@@ -119,7 +119,7 @@
           },
           {
             "time": "09:00",
-            "activity": "Top 5 Colombo Beaches That Every Traveler Must Visit",
+            "activity": "Colombo Beach Tour",
             "cost": null,
             "currency": "USD",
             "kind": "activity",
@@ -127,7 +127,7 @@
           },
           {
             "time": "11:00",
-            "activity": "Top 10 Night Clubs in Colombo (2026)",
+            "activity": "Nightclubs in Colombo",
             "cost": null,
             "currency": "USD",
             "kind": "activity",
@@ -135,7 +135,7 @@
           },
           {
             "time": "14:00",
-            "activity": "Sri Lanka Nightlife: Best Bars, Beaches and Parties 2026",
+            "activity": "Sri Lanka Nightlife Experience",
             "cost": null,
             "currency": "USD",
             "kind": "activity",
@@ -165,7 +165,7 @@
           },
           {
             "time": "09:00",
-            "activity": "Things to do in Colombo| BudgetAir.co.uk",
+            "activity": "Things to Do in Colombo",
             "cost": null,
             "currency": "USD",
             "kind": "activity",
@@ -186,7 +186,7 @@
           },
           {
             "time": "09:00",
-            "activity": "Les 5 plages de Colombo que chaque voyageur doit visiter",
+            "activity": "Colombo Beach Tour",
             "cost": null,
             "currency": "USD",
             "kind": "activity",
@@ -226,6 +226,6 @@
       "currency": "USD"
     }
   },
-  "llm_calls": 2,
+  "llm_calls": 3,
   "source": "live"
 }
