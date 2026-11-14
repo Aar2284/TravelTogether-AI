@@ -5,17 +5,21 @@ for the shared trip-state.
 
 - Emits status events through an optional ``emit(event_type, detail)``
   callback so the UI can show "what the agent is doing right now".
-- Never invents a price: ``cost`` stays ``None`` when the API does not
-  provide one — the Budget Worker then raises ``needs_recheck``.
-- On tool failure, emits ``agent_error`` and raises ``WorkerError`` so
-  the manager can run the step-back / recheck path.
+- Never invents a price: AviationStack has none, so cost stays ``None``
+  on status-only items — UNLESS Kiwi.com's keyless MCP (step U6,
+  ``tools/kiwi_tool.py``) returns a real fare, which replaces the
+  status items with one gate-verifiable item. On tool failure the
+  worker emits ``agent_error`` and raises ``WorkerError`` so the
+  manager can run the step-back / recheck path; a failed FARE lookup
+  never raises — it just keeps the unverified status items.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-from tools.flight_tool import search_flights
+from tools.flight_tool import parse_route, search_flights
+from tools.kiwi_tool import search_fare
 
 from backend.prompts import sanitize
 from backend.workers.base import EventEmit, WorkerError, default_emit, log_event
@@ -71,6 +75,25 @@ def parse_flight_text(raw: str) -> list[dict[str, Any]]:
     return items
 
 
+def _fare_item(dep: str, arr: str, fare: dict[str, Any]) -> dict[str, Any]:
+    """One gate-verifiable flight item built from a Kiwi.com fare."""
+    stops = fare.get("stops")
+    stop_txt = ""
+    if isinstance(stops, int) and not isinstance(stops, bool):
+        stop_txt = "direct" if stops == 0 else f"{stops} stop" + ("s" if stops != 1 else "")
+    detail = ", ".join(b for b in (str(fare.get("carrier") or "").strip(), stop_txt) if b)
+    return {
+        "type": "flight",
+        "description": f"{dep} → {arr} return" + (f" — {detail}" if detail else ""),
+        "cost": fare.get("price"),          # real number → Budget Worker verifies
+        "currency": fare.get("currency"),
+        "booking_url": fare.get("booking_url"),
+        "source": fare.get("source"),
+        "status": "fare quoted",
+        "scheduled": str(fare.get("departure") or ""),
+    }
+
+
 def flight_worker(
     state: dict[str, Any],
     emit: EventEmit | None = None,
@@ -105,11 +128,39 @@ def flight_worker(
         raise WorkerError(f"flight tool failed: {exc}") from exc
 
     items = parse_flight_text(raw)
-    emit(
-        "agent_thought",
-        f"Collected {len(items)} option(s); prices not provided by the "
-        "live API — Budget Worker must verify before accepting.",
-    )
+
+    # Real fare (U6): Kiwi.com's keyless MCP. Status blocks above stay
+    # untouched for display; when a fare comes back it REPLACES the
+    # status-only items so the Budget Worker gets one verifiable price
+    # instead of N permanent unknowns. Failure keeps the old behavior —
+    # a fare lookup error must never break the trip.
+    fare = None
+    dep_iata, arr_iata = parse_route(route_query)
+    if dep_iata and arr_iata:
+        try:
+            fare = search_fare(
+                dep_iata,
+                arr_iata,
+                days=state.get("days"),
+                currency=state.get("currency"),
+            )
+        except Exception:  # network / protocol blow-up in the tool
+            fare = None
+
+    if fare:
+        items = [_fare_item(dep_iata, arr_iata, fare)]
+        emit(
+            "agent_thought",
+            f"Real fare found — {fare['currency']} {fare['price']:,.0f} "
+            f"return, {fare['carrier']} (Kiwi.com); the Budget Worker "
+            "can verify this number.",
+        )
+    else:
+        emit(
+            "agent_thought",
+            f"Collected {len(items)} status option(s); no fare returned — "
+            "prices stay unverified until a real source provides them.",
+        )
 
     # Do NOT auto-accept: present options, let the gate decide.
     # The worker only reports what it found.
