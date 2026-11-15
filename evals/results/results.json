@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T20:10:26",
+  "generated_at": "2026-12-16T00:48:20",
   "mode": "live",
   "judge": true,
   "rows": [
@@ -7,7 +7,7 @@
       "id": "tokyo",
       "query": "5 days in Tokyo from Dhaka, budget 3000 USD, temples and street food",
       "source": "live",
-      "llm_calls": 2,
+      "llm_calls": 3,
       "rules": {
         "passed": true,
         "score": "5/5",
@@ -17,7 +17,7 @@
           {
             "name": "budget",
             "passed": true,
-            "detail": "verified 636 ≤ budget 3,000"
+            "detail": "verified 1,736 ≤ budget 3,000"
           },
           {
             "name": "days",
@@ -37,17 +37,17 @@
           {
             "name": "totals",
             "passed": true,
-            "detail": "report echoes verified total 636"
+            "detail": "report echoes verified total 1,736"
           }
         ],
         "failures": []
       },
       "judge": {
-        "helpfulness": 1,
-        "realism": 1,
+        "helpfulness": 2,
+        "realism": 2,
         "structure": 2,
-        "avg": 1.33,
-        "justification": "The report lacks concrete itinerary details, realistic accommodations, verified costs, and a clear, actionable layout, making it largely unhelpful and implausible.",
+        "avg": 2.0,
+        "justification": "The report lacks concrete day‑by‑day activities, verified costs, and actionable details, making it poorly helpful, only loosely realistic, and weakly structured.",
         "error": null
       }
     },
@@ -55,7 +55,7 @@
       "id": "colombo",
       "query": "4 days in Colombo from Dhaka, budget 1500 USD, beaches and nightlife",
       "source": "live",
-      "llm_calls": 2,
+      "llm_calls": 3,
       "rules": {
         "passed": true,
         "score": "5/5",
@@ -65,7 +65,7 @@
           {
             "name": "budget",
             "passed": true,
-            "detail": "verified 189 ≤ budget 1,500"
+            "detail": "verified 723 ≤ budget 1,500"
           },
           {
             "name": "days",
@@ -80,12 +80,12 @@
           {
             "name": "bookings",
             "passed": true,
-            "detail": "5 flight(s) + 1 stay(s)"
+            "detail": "1 flight(s) + 1 stay(s)"
           },
           {
             "name": "totals",
             "passed": true,
-            "detail": "report echoes verified total 189"
+            "detail": "report echoes verified total 723"
           }
         ],
         "failures": []
@@ -93,9 +93,9 @@
       "judge": {
         "helpfulness": 1,
         "realism": 1,
-        "structure": 1,
-        "avg": 1.0,
-        "justification": "The report fails to provide a clear, actionable itinerary, uses unverified and implausible pricing, and is poorly organized, offering little value to the traveler.",
+        "structure": 2,
+        "avg": 1.33,
+        "justification": "The report is vague, contains unrealistic flight pricing, many unverified items, and lacks a clear, actionable itinerary despite having basic headings.",
         "error": null
       }
     },
@@ -103,7 +103,7 @@
       "id": "bangkok",
       "query": "3 days in Bangkok from Dhaka, budget 1200 USD, markets and street food",
       "source": "live",
-      "llm_calls": 2,
+      "llm_calls": 3,
       "rules": {
         "passed": true,
         "score": "5/5",
@@ -113,7 +113,7 @@
           {
             "name": "budget",
             "passed": true,
-            "detail": "verified 30 ≤ budget 1,200"
+            "detail": "verified 389 ≤ budget 1,200"
           },
           {
             "name": "days",
@@ -128,22 +128,22 @@
           {
             "name": "bookings",
             "passed": true,
-            "detail": "5 flight(s) + 1 stay(s)"
+            "detail": "1 flight(s) + 1 stay(s)"
           },
           {
             "name": "totals",
             "passed": true,
-            "detail": "report echoes verified total 30"
+            "detail": "report echoes verified total 389"
           }
         ],
         "failures": []
       },
       "judge": {
-        "helpfulness": 1,
-        "realism": 1,
+        "helpfulness": 2,
+        "realism": 2,
         "structure": 2,
-        "avg": 1.33,
-        "justification": "The report consists mainly of vague placeholders and unverified prices, provides no concrete market or street‑food recommendations, lists an implausibly low $30 total, and offers little actionable detail despite a basic day‑by‑day layout.",
+        "avg": 2.0,
+        "justification": "The report barely answers the request, offers many unverified prices, contains irrelevant info, and lacks a clear, actionable itinerary.",
         "error": null
       }
     }
