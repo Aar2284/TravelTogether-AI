@@ -1,6 +1,6 @@
 {
   "query": "3 days in Bangkok from Dhaka, budget 1200 USD, markets and street food",
-  "answer": "# Your trip: DAC → BKK\n\n**3 days** · budget 1200.0 USD · interests: markets, streetfood\n\n## Day 1\n- — ✈ Thai Airways TG340 (Zia International → Suvarnabhumi International) — price unverified\n- — ✈ Air Canada AC7423 (Zia International → Suvarnabhumi International) — price unverified\n- — ✈ K-Mile Air 8K714 (Zia International → Suvarnabhumi International) — price unverified\n- — ✈ Thai Airways TG322 (Zia International → Suvarnabhumi International) — price unverified\n- — 🏨 Baron Residence Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Bangkok Street Food Tour — price unverified\n- 11:00 Bangkok Food Market Tour — price unverified\n- 14:00 Bangkok Must‑Do Experiences — price unverified\n- — 🚕 Local transfers around BKK — price unverified\n\n## Day 2\n- — 🏨 Baron Residence Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Three‑Day Bangkok Itinerary — price unverified\n\n## Day 3\n- — ✈ Bangkok Airways PG4824 (Zia International → Suvarnabhumi International) — price unverified\n- — 🏨 Baron Residence Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Bangkok 3‑Day Travel Plan — price unverified\n\n## Good to know\nOverview & practical facts:\n\"BKK\" redirects here. See Budapest#By metro for the transit agency. Suvarnabhumi Airport (สุวรรณภูมิ, BKK IATA) is Bangkok's primary airport and the busiest in Thailand. 39 km (19 mi) to the east of Bangkok, space-age Suvarnabhumi Airport started operations in 2006 and is used by almost all airlines. Some budget airlines (Nok Air, Scoot) use only Don Mueang Airport, however others (AirAsia, Thai Lion Air) use both, so be sure to leave enough transit time if flying into one airport and leaving from the other.\n\nWait Suvarnabhumi offers facilities you would expect from a major international airport. There are a transit hotel, ATMs, money exchange, restaurants, tax-free shops, an observation lounge and even a \"redemption booth\", very reassuring for karmically…\n\n**Verified total:** 30.0 USD / budget 1200.0 USD\n_⚠ 11 item(s) price unverified_\n✅ Within budget",
+  "answer": "# Your trip: DAC → BKK\n\n**3 days** · budget 1200.0 USD · interests: markets, streetfood, food\n\n## Day 1\n- — ✈ DAC → BKK return — Thai Airways, 0 stops — 359.0 USD\n- — 🏨 Baron Residence Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Budget Travel in Bangkok — price unverified\n- 11:00 3-Day Bangkok Essentials — price unverified\n- 14:00 Bangkok December Food Festival — price unverified\n- — 🚕 Local transfers around BKK — price unverified\n\n## Day 2\n- — 🏨 Baron Residence Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n- 09:00 Bangkok Street Food Tour — price unverified\n- 11:00 Best Bangkok Street Food Spots — price unverified\n\n## Day 3\n- — 🏨 Baron Residence Hotel — 4.1★ guest rating · 3-star hotel — price unverified\n\n## Good to know\nOverview & practical facts:\n\"BKK\" redirects here. See Budapest#By metro for the transit agency. Suvarnabhumi Airport (สุวรรณภูมิ, BKK IATA) is Bangkok's primary airport and the busiest in Thailand. 39 km (19 mi) to the east of Bangkok, space-age Suvarnabhumi Airport started operations in 2006 and is used by almost all airlines. Some budget airlines (Nok Air, Scoot) use only Don Mueang Airport, however others (AirAsia, Thai Lion Air) use both, so be sure to leave enough transit time if flying into one airport and leaving from the other.\n\nWait Suvarnabhumi offers facilities you would expect from a major international airport. There are a transit hotel, ATMs, money exchange, restaurants, tax-free shops, an observation lounge and even a \"redemption booth\", very reassuring for karmically…\n\n**Verified total:** 389.0 USD / budget 1200.0 USD\n_⚠ 6 item(s) price unverified_\n✅ Within budget",
   "itinerary": {
     "trip": {
       "origin": "DAC",
@@ -8,7 +8,8 @@
       "days": 3,
       "interests": [
         "markets",
-        "streetfood"
+        "streetfood",
+        "food"
       ],
       "budget_total": 1200.0,
       "currency": "USD"
@@ -16,43 +17,13 @@
     "flights": [
       {
         "type": "flight",
-        "description": "Thai Airways TG340 (Zia International → Suvarnabhumi International)",
-        "cost": null,
-        "currency": null,
-        "status": "scheduled",
-        "scheduled": ""
-      },
-      {
-        "type": "flight",
-        "description": "Bangkok Airways PG4824 (Zia International → Suvarnabhumi International)",
-        "cost": null,
-        "currency": null,
-        "status": "scheduled",
-        "scheduled": ""
-      },
-      {
-        "type": "flight",
-        "description": "Air Canada AC7423 (Zia International → Suvarnabhumi International)",
-        "cost": null,
-        "currency": null,
-        "status": "scheduled",
-        "scheduled": ""
-      },
-      {
-        "type": "flight",
-        "description": "K-Mile Air 8K714 (Zia International → Suvarnabhumi International)",
-        "cost": null,
-        "currency": null,
-        "status": "scheduled",
-        "scheduled": ""
-      },
-      {
-        "type": "flight",
-        "description": "Thai Airways TG322 (Zia International → Suvarnabhumi International)",
-        "cost": null,
-        "currency": null,
-        "status": "scheduled",
-        "scheduled": ""
+        "description": "DAC → BKK return — Thai Airways, 0 stops",
+        "cost": 359.0,
+        "currency": "USD",
+        "booking_url": "https://kiwi.com/u/b2muj26ghd",
+        "source": "kiwi.com search-flight (MCP)",
+        "status": "fare quoted",
+        "scheduled": "2026-12-29T13:40:00"
       }
     ],
     "hotels": [
@@ -84,32 +55,57 @@
         "activities": [
           {
             "time": "—",
-            "activity": "✈ Thai Airways TG340 (Zia International → Suvarnabhumi International)",
-            "cost": null,
+            "activity": "✈ DAC → BKK return — Thai Airways, 0 stops",
+            "cost": 359.0,
             "currency": "USD",
             "kind": "flight"
           },
           {
             "time": "—",
-            "activity": "✈ Air Canada AC7423 (Zia International → Suvarnabhumi International)",
+            "activity": "🏨 Baron Residence Hotel — 4.1★ guest rating · 3-star hotel",
             "cost": null,
             "currency": "USD",
-            "kind": "flight"
+            "kind": "hotel"
+          },
+          {
+            "time": "09:00",
+            "activity": "Budget Travel in Bangkok",
+            "cost": null,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": "markets"
+          },
+          {
+            "time": "11:00",
+            "activity": "3-Day Bangkok Essentials",
+            "cost": null,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": "markets"
+          },
+          {
+            "time": "14:00",
+            "activity": "Bangkok December Food Festival",
+            "cost": null,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": "food"
           },
           {
             "time": "—",
-            "activity": "✈ K-Mile Air 8K714 (Zia International → Suvarnabhumi International)",
+            "activity": "🚕 Local transfers around BKK",
             "cost": null,
             "currency": "USD",
-            "kind": "flight"
-          },
-          {
-            "time": "—",
-            "activity": "✈ Thai Airways TG322 (Zia International → Suvarnabhumi International)",
-            "cost": null,
-            "currency": "USD",
-            "kind": "flight"
-          },
+            "kind": "transport",
+            "estimated": false,
+            "estimated_cost": null
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "summary": "2 planned activity/activities",
+        "activities": [
           {
             "time": "—",
             "activity": "🏨 Baron Residence Hotel — 4.1★ guest rating · 3-star hotel",
@@ -127,87 +123,60 @@
           },
           {
             "time": "11:00",
-            "activity": "Bangkok Food Market Tour",
+            "activity": "Best Bangkok Street Food Spots",
             "cost": null,
             "currency": "USD",
             "kind": "activity",
             "interest_tag": "markets"
-          },
-          {
-            "time": "14:00",
-            "activity": "Bangkok Must‑Do Experiences",
-            "cost": null,
-            "currency": "USD",
-            "kind": "activity",
-            "interest_tag": "markets"
-          },
-          {
-            "time": "—",
-            "activity": "🚕 Local transfers around BKK",
-            "cost": null,
-            "currency": "USD",
-            "kind": "transport",
-            "estimated": false,
-            "estimated_cost": null
-          }
-        ]
-      },
-      {
-        "day": 2,
-        "summary": "1 planned activity/activities",
-        "activities": [
-          {
-            "time": "—",
-            "activity": "🏨 Baron Residence Hotel — 4.1★ guest rating · 3-star hotel",
-            "cost": null,
-            "currency": "USD",
-            "kind": "hotel"
-          },
-          {
-            "time": "09:00",
-            "activity": "Three‑Day Bangkok Itinerary",
-            "cost": null,
-            "currency": "USD",
-            "kind": "activity",
-            "interest_tag": null
           }
         ]
       },
       {
         "day": 3,
-        "summary": "1 planned activity/activities",
+        "summary": "0 planned activity/activities",
         "activities": [
-          {
-            "time": "—",
-            "activity": "✈ Bangkok Airways PG4824 (Zia International → Suvarnabhumi International)",
-            "cost": null,
-            "currency": "USD",
-            "kind": "flight"
-          },
           {
             "time": "—",
             "activity": "🏨 Baron Residence Hotel — 4.1★ guest rating · 3-star hotel",
             "cost": null,
             "currency": "USD",
             "kind": "hotel"
-          },
-          {
-            "time": "09:00",
-            "activity": "Bangkok 3‑Day Travel Plan",
-            "cost": null,
-            "currency": "USD",
-            "kind": "activity",
-            "interest_tag": null
           }
         ]
       }
     ],
+    "weather": [],
+    "booking_links": {
+      "flights": "https://www.google.com/travel/flights?hl=en&q=Flights%20from%20DAC%20to%20BKK%20on%202026-12-29%20through%202026-12-31",
+      "hotels": "https://www.google.com/travel/search?hl=en&q=hotels%20in%20BKK%20from%202026-12-29%20to%202026-12-31"
+    },
     "good_to_know": "Overview & practical facts:\n\"BKK\" redirects here. See Budapest#By metro for the transit agency. Suvarnabhumi Airport (สุวรรณภูมิ, BKK IATA) is Bangkok's primary airport and the busiest in Thailand. 39 km (19 mi) to the east of Bangkok, space-age Suvarnabhumi Airport started operations in 2006 and is used by almost all airlines. Some budget airlines (Nok Air, Scoot) use only Don Mueang Airport, however others (AirAsia, Thai Lion Air) use both, so be sure to leave enough transit time if flying into one airport and leaving from the other.\n\nWait Suvarnabhumi offers facilities you would expect from a major international airport. There are a transit hotel, ATMs, money exchange, restaurants, tax-free shops, an observation lounge and even a \"redemption booth\", very reassuring for karmically challenged passengers. There is not much to see at the observation deck on the seventh floor, since the steel structure of the roof blocks most of the view. Suvarnabhumi is not a fun airport. There is no entertainment for departing or transiting passengers apart from free Wi-Fi, an expensive spa, restaurants and shops. There are no playgrounds or other facilities to keep kids entertained either. If you have a long transit, there is no local entertainment; you are much better off going to downtown using the Airport Rail Link than to wait at the airport. The air conditioning can be fierce so be prepared if you plan to sleep rough inside the airport. The basement floor becomes pretty quiet once the trains stop running after midnight. Any departing international passenger can buy access to a few lounges in the departure area after immigration from two providers. The cost is about 1000 baht for 4 hours but you must book in advance on the Web.\n(source: Wikivoyage)\n\nCurrent entry & season info (web search):\n1. **Tourist Visa Requirements - สถานกงสุลใหญ่ ณ นครชิคาโก**\n   https://cgchicago.thaiembassy.org/en/page/tourist-visa-requirements\n   applicant's name, travel dates, airports, and flight number 5. Proof of accommodation in Thailand such as accommodation bookings, invitation letters from family/friends in Thailand 6. A copy of a recent savings or checking bank statement for the last three months showing an ending balance of at...\n\n2. **Thailand Entry Requirements 2026: Complete Guide for Travelers | ThaiEmbassy.com**\n   https://www.thaiembassy.com/travel-to-thailand/thailand-entry-requirements\n   - Bangkok: Chaeng Wattana Immigration Office\n- Chiang Mai: Promenada Immigration Office\n- Phuket: Phuket Immigration Office\n- Pattaya: Jomtien Immigration Office\n\n#### 2. Do not overstay.\n\n1. **Weather in Bangkok, Thailand**\n   https://www.weatherapi.com/\n   {\"location\": {\"name\": \"Bangkok\", \"region\": \"Krung Thep\", \"country\": \"Thailand\", \"localtime\": \"2026-12-02 01:54\"}, \"current\": {\"last_updated\": \"2026-12-02 01:45\", \"temp_c\": 27.8, \"temp_f\": 82.0, \"feelslike_c\": 30.9, \"feelslike_f\": 87.6, \"humidity\": 76, \"wind_kph\": 6.1, \"wind_mph\": 3.8, \"wind_dir\":...\n\n2. **Best Time to Visit…",
+    "visa": {
+      "found": true,
+      "origin_country": "Bangladesh",
+      "destination_country": "Thailand",
+      "summary": "Thailandentry requirements forBangladesh passport holders May be checked Bangladeshi passport holders need a visa to enter Thailand in 2026. You must apply online through the Thai e-Visa system before you travel — there is no visa on arrival for Bangladeshi nationals. Plan ahead, as processing...",
+      "sources": [
+        {
+          "title": "Thailand Entry Requirements for Bangladeshi Citizens — eVisa Required | EntryBrief",
+          "url": "https://entrybrief.com/bd-passport/th"
+        },
+        {
+          "title": "Thailand Visa for Bangladeshi Citizens Guide 2026-2027: Requirements, Process & Eco-Tours",
+          "url": "https://www.legendtravelgroup.com/a/thailand-visa-for-bangladeshi-citizens-a-comprehensive-travel-guide-for-international-travelers"
+        },
+        {
+          "title": "Thailand Visa for Bangladeshi Citizens 2026: Requirements",
+          "url": "https://www.visa-requirements.io/visa-requirements/thailand/from/bangladeshi-passport-holders"
+        }
+      ],
+      "ts": 1797361687.9547634
+    },
     "totals": {
-      "verified_cost": 30.0,
-      "unverified_items": 11,
+      "verified_cost": 389.0,
+      "unverified_items": 6,
       "budget_total": 1200.0,
-      "remaining_verified": 1170.0,
+      "remaining_verified": 811.0,
       "within_budget": true,
       "budget_check_complete": false,
       "currency": "USD"
