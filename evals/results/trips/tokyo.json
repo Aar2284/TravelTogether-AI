@@ -1,10 +1,10 @@
 {
   "query": "5 days in Tokyo from Dhaka, budget 3000 USD, temples and street food",
-  "answer": "# Your trip: DAC → TYO\n\n**5 days** · budget 3000.0 USD · interests: temples, streetfood\n\n## Day 1\n- — ✈ Biman Bangladesh Airlines BG376 (Zia International → Narita International Airport) — price unverified\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n- 09:00 Tokyo 5-Day Ultimate Itinerary — price unverified\n- 11:00 Best Things to Do in Tokyo — price unverified\n- — 🚕 Local transfers around TYO — price unverified\n\n## Day 2\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n- 09:00 Budget 5-Day Tokyo Itinerary — price unverified\n\n## Day 3\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n- 09:00 Ultimate 5-Day Tokyo Itinerary — price unverified\n\n## Day 4\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n- 09:00 5-Day Tokyo Itinerary — price unverified\n\n## Day 5\n- — 🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating — price unverified\n\n## Good to know\nOverview & practical facts:\nTokyo can be broadly divided into the \"23 special wards\", \"Tama region\" and \"Islands\". This article is about the 23 special wards of Tokyo, which corresponds to what many think of as the \"city of Tokyo\". For information on Tokyo as a prefecture, Tama region and Islands, see Tokyo Metropolis.\n\nTokyo Subway Ticket (2026 prices): 24-hr (¥1000), 48-hr (¥1500), and 72-hr (¥2000) passes, half price for children, are available along with other combos. The Tokunai Pass (Tokyo Metropolitan District Pass, 都区内パス) is a one-day pass good for travel on JR lines anywhere in the 23 wards of Tokyo (including the entire Yamanote Line and many stations surrounding it). In 2026, it costs ¥870 (¥430 for child 6-11), making it economical if you plan to make five or more train hops…\n\n**Verified total:** 636.0 USD / budget 3000.0 USD\n_⚠ 7 item(s) price unverified_\n✅ Within budget",
+  "answer": "# Your trip: DAC → Tokyo\n\n**5 days** · budget 3000.0 USD · interests: temples, streetfood\n\n## Day 1\n- — ✈ DAC → NRT return — Cathay Pacific, 1 stop — 816.0 USD\n- — 🏨 HOTEL THE CELESTINE TOKYO SHIBA — 4.3★ guest rating · 5-star hotel — price unverified\n- 09:00 Budget 5-Day Tokyo Itinerary — price unverified\n- — 🚕 Local transfers around Tokyo — price unverified\n\n## Day 2\n- — 🏨 HOTEL THE CELESTINE TOKYO SHIBA — 4.3★ guest rating · 5-star hotel — price unverified\n- 09:00 5-Day Tokyo Itinerary — price unverified\n\n## Day 3\n- — 🏨 HOTEL THE CELESTINE TOKYO SHIBA — 4.3★ guest rating · 5-star hotel — price unverified\n- 09:00 Cost of 5-Day Tokyo Trip — 0.0 USD\n\n## Day 4\n- — 🏨 HOTEL THE CELESTINE TOKYO SHIBA — 4.3★ guest rating · 5-star hotel — price unverified\n- 09:00 Top 25 Things to Do in Tokyo — price unverified\n\n## Day 5\n- — 🏨 HOTEL THE CELESTINE TOKYO SHIBA — 4.3★ guest rating · 5-star hotel — price unverified\n\n## Good to know\nOverview & practical facts:\nTokyo can be broadly divided into the \"23 special wards\", \"Tama region\" and \"Islands\". This article is about the 23 special wards of Tokyo, which corresponds to what many think of as the \"city of Tokyo\". For information on Tokyo as a prefecture, Tama region and Islands, see Tokyo Metropolis.\n\nTokyo Subway Ticket (2026 prices): 24-hr (¥1000), 48-hr (¥1500), and 72-hr (¥2000) passes, half price for children, are available along with other combos. The Tokunai Pass (Tokyo Metropolitan District Pass, 都区内パス) is a one-day pass good for travel on JR lines anywhere in the 23 wards of Tokyo (including the entire Yamanote Line and many stations surrounding it). In 2026, it costs ¥870 (¥430 for child 6-11), making it economical if you plan to make five or more train hops…\n\n**Verified total:** 1736.0 USD / budget 3000.0 USD\n_⚠ 4 item(s) price unverified_\n✅ Within budget",
   "itinerary": {
     "trip": {
       "origin": "DAC",
-      "destination": "TYO",
+      "destination": "Tokyo",
       "days": 5,
       "interests": [
         "temples",
@@ -16,29 +16,31 @@
     "flights": [
       {
         "type": "flight",
-        "description": "Biman Bangladesh Airlines BG376 (Zia International → Narita International Airport)",
-        "cost": null,
-        "currency": null,
-        "status": "scheduled",
-        "scheduled": ""
+        "description": "DAC → NRT return — Cathay Pacific, 1 stop",
+        "cost": 816.0,
+        "currency": "USD",
+        "booking_url": "https://kiwi.com/u/zf9th8974b",
+        "source": "kiwi.com search-flight (MCP)",
+        "status": "fare quoted",
+        "scheduled": "2026-12-29T23:15:00"
       }
     ],
     "hotels": [
       {
         "type": "hotel",
-        "name": "By The Sea: Gorgeous ocean views with balcony!",
+        "name": "HOTEL THE CELESTINE TOKYO SHIBA",
         "location": null,
         "nights": 4,
-        "cost": 636.0,
+        "cost": 920.0,
         "currency": "USD",
-        "why": "4.973921★ guest rating",
+        "why": "4.3★ guest rating · 5-star hotel",
         "source": "serpapi"
       }
     ],
     "transport": [
       {
         "mode": "transfer",
-        "description": "Local transfers around TYO",
+        "description": "Local transfers around Tokyo",
         "cost": null,
         "currency": null,
         "why": "Ask your hotel for the fare — not verified here.",
@@ -48,41 +50,33 @@
     "days": [
       {
         "day": 1,
-        "summary": "2 planned activity/activities",
+        "summary": "1 planned activity/activities",
         "activities": [
           {
             "time": "—",
-            "activity": "✈ Biman Bangladesh Airlines BG376 (Zia International → Narita International Airport)",
-            "cost": null,
+            "activity": "✈ DAC → NRT return — Cathay Pacific, 1 stop",
+            "cost": 816.0,
             "currency": "USD",
             "kind": "flight"
           },
           {
             "time": "—",
-            "activity": "🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating",
+            "activity": "🏨 HOTEL THE CELESTINE TOKYO SHIBA — 4.3★ guest rating · 5-star hotel",
             "cost": null,
             "currency": "USD",
             "kind": "hotel"
           },
           {
             "time": "09:00",
-            "activity": "Tokyo 5-Day Ultimate Itinerary",
+            "activity": "Budget 5-Day Tokyo Itinerary",
             "cost": null,
             "currency": "USD",
             "kind": "activity",
-            "interest_tag": "temples"
-          },
-          {
-            "time": "11:00",
-            "activity": "Best Things to Do in Tokyo",
-            "cost": null,
-            "currency": "USD",
-            "kind": "activity",
-            "interest_tag": "temples"
+            "interest_tag": null
           },
           {
             "time": "—",
-            "activity": "🚕 Local transfers around TYO",
+            "activity": "🚕 Local transfers around Tokyo",
             "cost": null,
             "currency": "USD",
             "kind": "transport",
@@ -97,49 +91,7 @@
         "activities": [
           {
             "time": "—",
-            "activity": "🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating",
-            "cost": null,
-            "currency": "USD",
-            "kind": "hotel"
-          },
-          {
-            "time": "09:00",
-            "activity": "Budget 5-Day Tokyo Itinerary",
-            "cost": null,
-            "currency": "USD",
-            "kind": "activity",
-            "interest_tag": null
-          }
-        ]
-      },
-      {
-        "day": 3,
-        "summary": "1 planned activity/activities",
-        "activities": [
-          {
-            "time": "—",
-            "activity": "🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating",
-            "cost": null,
-            "currency": "USD",
-            "kind": "hotel"
-          },
-          {
-            "time": "09:00",
-            "activity": "Ultimate 5-Day Tokyo Itinerary",
-            "cost": null,
-            "currency": "USD",
-            "kind": "activity",
-            "interest_tag": null
-          }
-        ]
-      },
-      {
-        "day": 4,
-        "summary": "1 planned activity/activities",
-        "activities": [
-          {
-            "time": "—",
-            "activity": "🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating",
+            "activity": "🏨 HOTEL THE CELESTINE TOKYO SHIBA — 4.3★ guest rating · 5-star hotel",
             "cost": null,
             "currency": "USD",
             "kind": "hotel"
@@ -155,12 +107,54 @@
         ]
       },
       {
+        "day": 3,
+        "summary": "1 planned activity/activities",
+        "activities": [
+          {
+            "time": "—",
+            "activity": "🏨 HOTEL THE CELESTINE TOKYO SHIBA — 4.3★ guest rating · 5-star hotel",
+            "cost": null,
+            "currency": "USD",
+            "kind": "hotel"
+          },
+          {
+            "time": "09:00",
+            "activity": "Cost of 5-Day Tokyo Trip",
+            "cost": 0.0,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": null
+          }
+        ]
+      },
+      {
+        "day": 4,
+        "summary": "1 planned activity/activities",
+        "activities": [
+          {
+            "time": "—",
+            "activity": "🏨 HOTEL THE CELESTINE TOKYO SHIBA — 4.3★ guest rating · 5-star hotel",
+            "cost": null,
+            "currency": "USD",
+            "kind": "hotel"
+          },
+          {
+            "time": "09:00",
+            "activity": "Top 25 Things to Do in Tokyo",
+            "cost": null,
+            "currency": "USD",
+            "kind": "activity",
+            "interest_tag": null
+          }
+        ]
+      },
+      {
         "day": 5,
         "summary": "0 planned activity/activities",
         "activities": [
           {
             "time": "—",
-            "activity": "🏨 By The Sea: Gorgeous ocean views with balcony! — 4.973921★ guest rating",
+            "activity": "🏨 HOTEL THE CELESTINE TOKYO SHIBA — 4.3★ guest rating · 5-star hotel",
             "cost": null,
             "currency": "USD",
             "kind": "hotel"
@@ -168,12 +162,38 @@
         ]
       }
     ],
+    "weather": [],
+    "booking_links": {
+      "flights": "https://www.google.com/travel/flights?hl=en&q=Flights%20from%20DAC%20to%20Tokyo%20on%202026-12-29%20through%202027-01-02",
+      "hotels": "https://www.google.com/travel/search?hl=en&q=hotels%20in%20Tokyo%20from%202026-12-29%20to%202027-01-02"
+    },
     "good_to_know": "Overview & practical facts:\nTokyo can be broadly divided into the \"23 special wards\", \"Tama region\" and \"Islands\". This article is about the 23 special wards of Tokyo, which corresponds to what many think of as the \"city of Tokyo\". For information on Tokyo as a prefecture, Tama region and Islands, see Tokyo Metropolis.\n\nTokyo Subway Ticket (2026 prices): 24-hr (¥1000), 48-hr (¥1500), and 72-hr (¥2000) passes, half price for children, are available along with other combos. The Tokunai Pass (Tokyo Metropolitan District Pass, 都区内パス) is a one-day pass good for travel on JR lines anywhere in the 23 wards of Tokyo (including the entire Yamanote Line and many stations surrounding it). In 2026, it costs ¥870 (¥430 for child 6-11), making it economical if you plan to make five or more train hops in one day. The Tokyo 1-Day Ticket (東京フリーきっぷ) allows you to hop on and off the Tokyo subways and buses. It covers all JR, subway and city bus lines within the 23 wards. Adult ¥1,720, child 6-11 ¥860, as of 2026. Ait covers a number of areas that are not served by JR, such as Roppongi and Odaiba. The NONBIRI Holiday Suica Pass (休日おでかけパス) covers the entire JR network in the Tokyo metropolitan area, including Chiba, Kanagawa, Saitama and west Tokyo. It costs ¥2,850 for one day (¥1,420 for child 6-11), as of 2026. But you will barely ever hit such high daily costs when travelling on Tokyo's public transport — you will want to spend your time sightseeing and shopping, not sitting in the train.\n\nKitchenware The district for this is Kappabashi Street near Asakusa, also known as “Kitchen Town.” The street is lined with stores selling all kinds of kitchen wares — this is where the restaurants of Tokyo get their supplies. It's also a great place to find cheap Japanese ceramics, not to mention plastic food!\n(source: Wikivoyage)\n\nCurrent entry & season info (web search):\n1. **Bureau of Consular Affairs, Ministry of Foreign Affairs, Republic of China(Taiwan)-Visa-Exempt Entry**\n   https://www.boca.gov.tw/cp-149-4486-7785a-2.html\n   | Requirements | 1. A passport with remaining validity of at least six months as of the date of entry     Visa-exempt entry only applies to foreign visitors holding formal passports (i.e., ordinary, official/service and diplomatic passports). Those holding emergency, temporary, or other informal...\n\n2. **Visa Information For Foreigners / Republic of Türkiye Ministry of Foreign Affairs**\n   https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa\n   Slovakia: Ordinary passport holders are exempt from visa for their travels to Türkiye with touristic purposes up to 90 days within 180 days, starting from the first entry date. Official passport holders are exempt from visa for their travels up to 90 days within 180 days, starting from the first...\n\n3. **Visitor Visa**\n   https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html/visa\n   a paper Form I-94, Arrival/Departure Record. Learn more about admissions and entry…",
+    "visa": {
+      "found": true,
+      "origin_country": "Bangladesh",
+      "destination_country": "Japan",
+      "summary": "# Do Bangladeshi Citizens Need a Visa for Japan? Yes. Bangladeshi passport holders need a visa to enter Japan, even for a short holiday. There is no visa-free entry and no visa on arrival. At the time of writing, an e-visa for tourism is also not available to Bangladeshi applicants, so you apply in...",
+      "sources": [
+        {
+          "title": "Japan Visa Requirements for Bangladeshi Citizens 2026",
+          "url": "https://travelnextbd.com/japan-visa-requirements-for-bangladeshi-citizens"
+        },
+        {
+          "title": "Japan Visa for Bangladesh Citizens 2026 - Requirements, Fees & Processing | VisaBeat",
+          "url": "https://visabeat.com/visa/bangladesh/japan/tourist"
+        },
+        {
+          "title": "Japan eVisa Requirements for Bangladesh | Visas Japan",
+          "url": "https://www.visasjapan.com/visa-requirements/bangladeshi-citizens"
+        }
+      ],
+      "ts": 1797189353.5010612
+    },
     "totals": {
-      "verified_cost": 636.0,
-      "unverified_items": 7,
+      "verified_cost": 1736.0,
+      "unverified_items": 4,
       "budget_total": 3000.0,
-      "remaining_verified": 2364.0,
+      "remaining_verified": 1264.0,
       "within_budget": true,
       "budget_check_complete": false,
       "currency": "USD"
