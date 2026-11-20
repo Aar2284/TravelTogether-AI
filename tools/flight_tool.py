@@ -6,6 +6,8 @@ import pycountry
 import requests
 from dotenv import load_dotenv
 
+from tools.common import redact
+
 load_dotenv()
 
 os.environ["SSL_CERT_FILE"] = certifi.where()
@@ -521,7 +523,8 @@ def search_flights(query: str, limit: int = 10):
         response = requests.get(BASE_URL, params=params, timeout=30)
         data = response.json()
     except requests.exceptions.RequestException as e:
-        return f"Flight API request failed: {e}"
+        # The request URL carries access_key=… — never leak it to callers.
+        return f"Flight API request failed: {redact(e, API_KEY)}"
     except ValueError:
         return "Flight API returned invalid JSON."
 
