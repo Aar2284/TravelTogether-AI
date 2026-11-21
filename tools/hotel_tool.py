@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -76,19 +77,39 @@ def _load_json(path: Path, default: Any) -> Any:
 
 
 def _save_json(path: Path, data: Any) -> None:
+    """Atomic best-effort write (tmp file + ``os.replace``) — a crash
+    mid-write can never leave a torn JSON behind (U7 P1: a corrupt
+    budget file used to silently reset the paid-API cap)."""
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(
             json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8"
         )
+        os.replace(tmp, path)
     except Exception:
         pass  # best-effort
+
+
+# Serialises read-modify-write on the budget counter so concurrent
+# trips in the same process can't lose an increment (U7 P1).
+_BUDGET_LOCK = threading.Lock()
 
 
 def budget_status() -> dict[str, Any]:
     """``{month, used, cap, remaining}`` with automatic month rollover."""
     month = _month_key()
-    data = _load_json(BUDGET_FILE, {})
+    data = None
+    if BUDGET_FILE.exists():
+        try:
+            data = json.loads(BUDGET_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            # Loudly flag the reset instead of silently reopening the
+            # paid-API cap (atomic writes make this path rare).
+            print(
+                f"[hotel_tool] WARNING: corrupt {BUDGET_FILE} — "
+                "resetting SerpAPI counter (cap accounting was lost)."
+            )
     if not isinstance(data, dict) or data.get("month") != month:
         data = {"month": month, "used": 0}
         _save_json(BUDGET_FILE, data)
@@ -105,16 +126,20 @@ def budget_status() -> dict[str, Any]:
 
 
 def _reserve_slot() -> int:
-    """Claim one search *before* the HTTP call. Raises when at cap."""
-    status = budget_status()
-    if status["used"] >= BUDGET_CAP:
-        raise SerpBudgetExceeded(
-            f"SerpAPI budget exhausted: {status['used']}/{status['cap']} "
-            f"used in {status['month']}"
-        )
-    used = status["used"] + 1
-    _save_json(BUDGET_FILE, {"month": status["month"], "used": used})
-    return used
+    """Claim one search *before* the HTTP call. Raises when at cap.
+
+    The whole read-modify-write runs under ``_BUDGET_LOCK`` (U7 P1).
+    """
+    with _BUDGET_LOCK:
+        status = budget_status()
+        if status["used"] >= BUDGET_CAP:
+            raise SerpBudgetExceeded(
+                f"SerpAPI budget exhausted: {status['used']}/{status['cap']} "
+                f"used in {status['month']}"
+            )
+        used = status["used"] + 1
+        _save_json(BUDGET_FILE, {"month": status["month"], "used": used})
+        return used
 
 
 # ---------------------------------------------------------------------
