@@ -82,9 +82,12 @@ def assemble_itinerary(state: dict[str, Any]) -> dict[str, Any]:
                 }
             )
 
-    # activities: by their own day field, else round-robin
+    # activities: by their own day field, else round-robin.
+    # Clamp to days_count — a follow-up refinement may have shrunk the
+    # trip while stale long-trip activities remained in state (U7 P1:
+    # day 7 on a 3-day plan used to raise IndexError here).
     for idx, act in enumerate(activities):
-        day = _activity_day(act, (idx % days_count) + 1)
+        day = min(_activity_day(act, (idx % days_count) + 1), days_count)
         card = day_cards[day - 1]
         card["activities"].append(
             {
