@@ -42,7 +42,10 @@ class TestFlightsUrl:
         assert url.startswith("https://www.google.com/travel/flights?")
         decoded = unquote(url)
         assert "Flights from DAC to Tokyo" in decoded
-        assert str(date.today().year) in decoded
+        # assert the REAL check-in date (today + 14) — a hardcoded
+        # today().year broke the suite across the Dec→Jan boundary
+        start, _ = trip_dates(3)
+        assert start in decoded
 
     def test_missing_origin_returns_none(self):
         assert google_flights_url("", "Tokyo") is None
