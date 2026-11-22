@@ -26,6 +26,7 @@ from pydantic import BaseModel
 
 from backend import run_travel_agent
 from backend.events import stream_trip
+from tools.common import redact, truncate
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -119,7 +120,10 @@ async def trip_report(request: Request, thread_id: str):
 
 
 @app.post("/api/travel")
-async def travel_planner(request_data: TravelRequest):
+def travel_planner(request_data: TravelRequest):
+    """Sync ``def`` on purpose: the LangGraph run is blocking, so
+    FastAPI executes it on its threadpool instead of stalling the
+    event loop (U7 P1)."""
     try:
         user_message = request_data.message.strip()
 
@@ -165,7 +169,9 @@ async def travel_planner(request_data: TravelRequest):
             status_code=500,
             content={
                 "success": False,
-                "error": str(e),
+                # full traceback stays server-side; client gets a
+                # redacted, bounded message (U7 P1)
+                "error": truncate(redact(e), 300),
             },
         )
 
@@ -247,7 +253,9 @@ async def ws_trip(websocket: WebSocket):
         except Exception as exc:
             traceback.print_exc()
             try:
-                await websocket.send_json({"type": "error", "detail": str(exc)})
+                await websocket.send_json(
+                    {"type": "error", "detail": truncate(redact(exc), 300)}
+                )
             except Exception:
                 pass  # socket already gone
 
