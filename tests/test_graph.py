@@ -155,6 +155,16 @@ class TestRouters:
         state = {"refine_target": "activity_worker", "same_country": False}
         assert route_after_manager(state) == "activity_worker"
 
+    def test_refine_flights_on_same_country_does_not_bypass_skip(self):
+        # U7 P1: "recheck flights" on a domestic trip must not enter
+        # the flight worker (3C.2: same-country trips never fly).
+        state = {"refine_target": "flight_worker", "same_country": True}
+        assert route_after_manager(state) == "hotel_worker"
+
+    def test_refine_flights_international_still_targets_flight(self):
+        state = {"refine_target": "flight_worker", "same_country": False}
+        assert route_after_manager(state) == "flight_worker"
+
     def test_gate_targeted_worker_goes_straight_to_assembler(self):
         state = {
             "gate_decision": "approved",
@@ -350,3 +360,90 @@ class TestFollowupRefinement:
         )
         # per-turn counter: the refinement patch costs exactly 1 LLM call
         assert t2["llm_calls"] == 1
+
+
+class TestP1SafetyFixes:
+    """U7 P1: catch-all worker failures + refinement staleness."""
+
+    def test_unexpected_worker_exception_degrades_instead_of_dying(
+        self, monkeypatch
+    ):
+        """A non-WorkerError exception must retry→skip, not kill the run."""
+        plan = _plan()
+        monkeypatch.setattr(g, "parse_request", lambda q, emit=None: dict(plan))
+        monkeypatch.setattr(g, "save_trip", lambda state: None)
+
+        boom_calls: list[str] = []
+
+        def boom(state, emit=None):
+            boom_calls.append("boom")
+            raise RuntimeError("connection exploded key=LEAKED123")
+
+        events: list[tuple[str, str]] = []
+        worker_fns = {
+            "flight_worker": boom,
+            "hotel_worker": _stub([], "hotel_worker", "hotel_items", _hotel),
+            "activity_worker": _stub(
+                [], "activity_worker", "activity_items", _activity
+            ),
+            "transport_worker": _stub(
+                [], "transport_worker", "transport_items", _transport
+            ),
+        }
+        graph = build_graph(
+            worker_fns=worker_fns, emit=lambda t, d: events.append((t, d))
+        )
+        result = graph.invoke({"user_query": "test trip", "llm_calls": 0})
+
+        # run completed (graceful skip of flights), not an exception
+        assert result["phase"] == "done"
+        assert len(boom_calls) == g.MAX_RUNS_PER_WORKER  # retried then skipped
+        skip_logs = [
+            e for e in result["error_log"] if e["action_taken"] == "graceful_skip"
+        ]
+        assert skip_logs and skip_logs[0]["agent"] == "flight_worker"
+        # redacted: raw key never reaches an emitted event
+        assert not any("LEAKED123" in d for _, d in events)
+        assert any("key=***" in d for _, d in events)
+
+    def test_refinement_days_shrink_prunes_activities_and_remaining(
+        self, monkeypatch
+    ):
+        """Shorter plan: stale day>new_days activities are dropped and
+        budget_remaining is recomputed from the CLEARED picks."""
+        from backend.graph import _refinement_update
+
+        monkeypatch.setattr(
+            g,
+            "plan_refinement",
+            lambda state, instr, emit=None: {
+                "target": "hotel_worker",
+                "instruction": "shorter trip",
+                "days": 3,
+            },
+        )
+        state = {
+            "user_query": "make it 3 days",
+            "destination": "CXB",
+            "days": 5,
+            "budget_total": 500.0,
+            "chosen_items": {
+                "flights": [{"description": "f", "cost": 100.0}],
+                "hotels": [{"name": "h", "cost": 200.0}],
+                "activities": [
+                    {"activity": "day4", "day": 4, "cost": 10.0},
+                    {"activity": "day5", "day": 5, "cost": 10.0},
+                ],
+                "transport": [],
+            },
+            "llm_calls": 0,
+        }
+        update = _refinement_update(state, emit=lambda t, d: None)
+
+        assert update["days"] == 3
+        # target category cleared…
+        assert update["chosen_items"]["hotels"] == []
+        # …stale long-trip activities pruned (root cause of IndexError)…
+        assert update["chosen_items"]["activities"] == []
+        # …remaining recomputed from what SURVIVED (flights only)
+        assert update["budget_remaining"] == 400.0
