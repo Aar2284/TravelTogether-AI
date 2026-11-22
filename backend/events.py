@@ -17,12 +17,14 @@ or ``error`` on failure.
 from __future__ import annotations
 
 import asyncio
+import traceback
 import uuid
 from typing import Any, AsyncIterator
 
 from langchain_core.messages import HumanMessage
 
 from backend.graph import _render_answer, _render_debrief, build_graph, checkpointer
+from tools.common import redact, truncate
 
 _CHUNK_CHARS = 60
 _CHUNK_DELAY_S = 0.015   # ~4k chars/s — typing-effect friendly
@@ -97,7 +99,8 @@ async def stream_trip(
         try:
             result = task.result()
         except Exception as exc:
-            yield {"type": "error", "detail": str(exc)}
+            traceback.print_exc()  # full detail stays server-side
+            yield {"type": "error", "detail": truncate(redact(exc), 300)}
             return
 
         # Short conversational debrief as streamed chunks (what the chat
