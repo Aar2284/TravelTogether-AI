@@ -26,6 +26,7 @@ or to plug in the WebSocket event bridge (step 2.2).
 from __future__ import annotations
 
 import time
+import traceback
 import uuid
 from typing import Any, Callable
 
@@ -48,6 +49,8 @@ from backend.workers.base import (
     default_emit,
     log_event,
 )
+from backend.workers.budget_worker import running_total
+from tools.common import redact, truncate
 
 # 1 initial run + MAX_REPLAN re-runs per worker (same as run_manager)
 MAX_RUNS_PER_WORKER = MAX_REPLAN + 1
@@ -94,7 +97,8 @@ def _make_weather_node(weather_fn: Callable[..., dict[str, Any]], emit: EventEmi
         except Exception as exc:
             emit(
                 "agent_retry",
-                f"Weather Worker failed — continuing without forecast: {exc}",
+                "Weather Worker failed — continuing without forecast: "
+                + truncate(redact(exc), 200),
             )
             update = {}
         update.setdefault("weather_days", [])
@@ -142,12 +146,31 @@ def _refinement_update(state: dict[str, Any], emit: EventEmit) -> dict[str, Any]
         "llm_calls": int(state.get("llm_calls") or 0) + (1 if patch else 0),
     }
     days = patch.get("days")
+    old_days = int(state.get("days") or 1)
     if isinstance(days, int) and days >= 1:
         update["days"] = days
+        if days < old_days:
+            # Root cause of the assembler IndexError (U7 P1): a shorter
+            # plan must drop activities booked for the removed days.
+            chosen["activities"] = [
+                a
+                for a in (chosen.get("activities") or [])
+                if not (
+                    isinstance(a, dict)
+                    and isinstance(a.get("day"), int)
+                    and a["day"] > days
+                )
+            ]
     budget = patch.get("budget_total")
+    effective_budget = float(state.get("budget_total") or 0)
     if isinstance(budget, (int, float)) and budget > 0:
-        update["budget_total"] = float(budget)
-        update["budget_remaining"] = float(budget)
+        effective_budget = float(budget)
+        update["budget_total"] = effective_budget
+    # Recompute remaining from the CLEARED picks — the old plan's
+    # remaining would starve the re-run worker (U7 P1).
+    update["budget_remaining"] = round(
+        effective_budget - running_total(chosen), 2
+    )
 
     emit(
         "agent_thought",
@@ -228,10 +251,15 @@ def _make_worker_node(
                 items_key=items_key,
                 emit=emit,
             )
-        except WorkerError as exc:
-            # Tool failure → treat like a recheck so the same worker is
-            # retried; after MAX_RUNS it is skipped gracefully.
-            emit("agent_retry", f"{worker_name} tool error — retrying: {exc}")
+        except Exception as exc:
+            # U7 P1: catch ALL failures (not just WorkerError) — an
+            # unexpected exception degrades to the same retry/skip path
+            # instead of killing the run. Tracebacks stay server-side;
+            # clients get a redacted, bounded message.
+            if not isinstance(exc, WorkerError):
+                traceback.print_exc()
+            detail = truncate(redact(exc), 300)
+            emit("agent_retry", f"{worker_name} tool error — retrying: {detail}")
             result = {
                 "worker_update": {
                     "agent_log": log_event(
@@ -243,7 +271,7 @@ def _make_worker_node(
                     "needs_recheck": True,
                     "running_total": None,
                     "remaining": None,
-                    "reason": f"Tool failure: {exc}",
+                    "reason": f"Tool failure: {detail}",
                     "suggestion": f"Retry {worker_name} with a broader search.",
                 },
                 "items": [],
@@ -479,6 +507,10 @@ def route_after_manager(state: dict[str, Any]) -> str:
     """Refinement target first (U5); else same-country skips flights."""
     target = state.get("refine_target") or ""
     if target in ("flight_worker", "hotel_worker", "activity_worker", "transport_worker"):
+        # Same-country trips never fly (3C.2) — a "recheck flights"
+        # follow-up on a domestic trip must not bypass the skip (U7 P1).
+        if target == "flight_worker" and state.get("same_country"):
+            return "hotel_worker"
         return target
     return "hotel_worker" if state.get("same_country") else "flight_worker"
 
