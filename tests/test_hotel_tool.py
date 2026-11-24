@@ -465,3 +465,56 @@ class TestSelectStay:
             items, {"budget_remaining": 100, "budget_total": 1000}
         )
         assert out[0]["name"] == "Fits"
+
+
+# ---------------------------------------------------------------------
+# U7 P1: atomic counter, loud corrupt-file reset, concurrent reserves
+# ---------------------------------------------------------------------
+
+def test_corrupt_budget_file_warns_and_resets(isolated, capsys):
+    """A torn/unreadable counter must reset LOUDLY, not silently
+    reopen the paid-API cap."""
+    (isolated / "serp_budget.json").write_text("{not json", encoding="utf-8")
+    status = budget_status()
+    assert status["used"] == 0
+    captured = capsys.readouterr()
+    assert "WARNING" in captured.out
+    assert "corrupt" in captured.out
+    # file is valid JSON again after the reset
+    data = json.loads(
+        (isolated / "serp_budget.json").read_text(encoding="utf-8")
+    )
+    assert data["month"] == status["month"]
+
+
+def test_budget_write_is_atomic_no_tmp_leftover(isolated):
+    hotel_tool._reserve_slot()
+    budget_file = isolated / "serp_budget.json"
+    assert budget_file.exists()
+    assert not budget_file.with_name(budget_file.name + ".tmp").exists()
+    data = json.loads(budget_file.read_text(encoding="utf-8"))
+    assert data["used"] == 1
+
+
+def test_concurrent_reserves_do_not_lose_increments(isolated):
+    """4 threads × 20 reserves = 80 — unlocked read-modify-write
+    loses increments; the lock must keep the total exact."""
+    import threading
+
+    errors: list[BaseException] = []
+
+    def worker() -> None:
+        try:
+            for _ in range(20):
+                hotel_tool._reserve_slot()
+        except BaseException as exc:  # noqa: BLE001 — collected for assert
+            errors.append(exc)
+
+    threads = [threading.Thread(target=worker) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    assert not errors
+    assert budget_status()["used"] == 80
