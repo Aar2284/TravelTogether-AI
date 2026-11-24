@@ -228,3 +228,23 @@ class TestSearchFlights:
         result = search_flights("flights from DAC to NRT")
         assert "No live flight data found" in result
         assert "DAC to NRT" in result
+
+    def test_request_exception_never_leaks_api_key(self, monkeypatch):
+        """U7 P1: the request URL carries access_key=… — a connection
+        error must not echo it back to callers."""
+        import tools.flight_tool as flight_tool
+
+        monkeypatch.setattr(flight_tool, "API_KEY", "secret-key-123")
+
+        def _boom(*a, **k):
+            raise flight_tool.requests.exceptions.RequestException(
+                "HTTPSConnectionPool: GET "
+                "https://api.aviationstack.com/v1/flights"
+                "?access_key=secret-key-123&limit=10"
+            )
+
+        monkeypatch.setattr(flight_tool.requests, "get", _boom)
+        result = search_flights("flights to Tokyo")
+        assert "Flight API request failed" in result
+        assert "secret-key-123" not in result
+        assert "access_key=***" in result
