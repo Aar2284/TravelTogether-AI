@@ -301,3 +301,55 @@ class TestAssemblerVisa:
 
         out = assemble_itinerary(self._state(None))
         assert out["itinerary_json"]["visa"] is None
+
+
+class TestAssemblerDayClamp:
+    """U7 P1: a refinement that shrinks the trip must not crash the
+    assembler with stale long-trip activities (day 7 on a 3-day plan)."""
+
+    def _state(self, activities, days=3):
+        return {
+            "origin": "DAC",
+            "destination": "CXB",
+            "days": days,
+            "currency": "USD",
+            "budget_total": 1000,
+            "chosen_items": {
+                "flights": [],
+                "hotels": [],
+                "activities": activities,
+                "transport": [],
+            },
+        }
+
+    def test_activity_beyond_days_count_is_clamped(self):
+        from backend.workers.assembler import assemble_itinerary
+
+        state = self._state(
+            [
+                {"activity": "Day 1 walk", "day": 1, "cost": 5.0},
+                {"activity": "Stale day 7 tour", "day": 7, "cost": 10.0},
+            ],
+            days=3,
+        )
+        out = assemble_itinerary(state)  # must not raise IndexError
+        itin = out["itinerary_json"]
+        day3 = itin["days"][2]
+        names = [a["activity"] for a in day3["activities"]]
+        assert "Stale day 7 tour" in names  # landed on the last day
+
+    def test_all_activities_within_range_unchanged(self):
+        from backend.workers.assembler import assemble_itinerary
+
+        state = self._state(
+            [
+                {"activity": "A", "day": 1, "cost": 1.0},
+                {"activity": "B", "day": 3, "cost": 2.0},
+            ],
+            days=3,
+        )
+        out = assemble_itinerary(state)
+        itin = out["itinerary_json"]
+        day1 = [a["activity"] for a in itin["days"][0]["activities"]]
+        day3 = [a["activity"] for a in itin["days"][2]["activities"]]
+        assert "A" in day1 and "B" in day3
